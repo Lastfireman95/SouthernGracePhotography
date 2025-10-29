@@ -93,6 +93,25 @@ export const settings = pgTable("settings", {
 
 export const insertSettingsSchema = createInsertSchema(settings).omit({
   id: true,
+}).extend({
+  businessEmail: z.union([
+    z.string().email("Please enter a valid email address"),
+    z.literal(""),
+    z.null(),
+  ]).optional(),
+  businessPhone: z.union([
+    z.string()
+      .regex(/^[\d\s\(\)\-\+\.]+$/, "Please enter a valid phone number")
+      .min(10, "Phone number must be at least 10 digits")
+      .max(20, "Phone number is too long"),
+    z.literal(""),
+    z.null(),
+  ]).optional(),
+  businessAddress: z.union([
+    z.string().max(200, "Address is too long"),
+    z.literal(""),
+    z.null(),
+  ]).optional(),
 });
 
 export type InsertSettings = z.infer<typeof insertSettingsSchema>;

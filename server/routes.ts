@@ -99,7 +99,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.put("/api/settings", isAuthenticated, async (req, res) => {
     try {
       const validatedData = insertSettingsSchema.parse(req.body);
-      const settings = await storage.updateSettings(validatedData);
+      
+      // Normalize null contact fields to empty strings to ensure consistent storage and display
+      const normalizedData = {
+        ...validatedData,
+        businessEmail: validatedData.businessEmail || "",
+        businessPhone: validatedData.businessPhone || "",
+        businessAddress: validatedData.businessAddress || "",
+      };
+      
+      const settings = await storage.updateSettings(normalizedData);
       res.json(settings);
     } catch (error) {
       if (error instanceof z.ZodError) {
