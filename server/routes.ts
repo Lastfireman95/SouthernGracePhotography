@@ -169,7 +169,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Send email notification to business email
       try {
         const settings = await storage.getSettings();
-        const businessEmail = settings.businessEmail || 'Lorettogirl101@yahoo.com';
+        const businessEmail = settings?.businessEmail || 'Lorettogirl101@yahoo.com';
         
         await emailService.sendBookingNotification(businessEmail, {
           customerName: validatedData.name,
