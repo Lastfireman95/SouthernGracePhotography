@@ -113,6 +113,10 @@ export const settings = pgTable("settings", {
   businessPhone: text("business_phone"),
   businessAddress: text("business_address"),
   businessHours: text("business_hours"),
+  facebookUrl: text("facebook_url"),
+  instagramUrl: text("instagram_url"),
+  twitterUrl: text("twitter_url"),
+  pinterestUrl: text("pinterest_url"),
 });
 
 export const insertSettingsSchema = createInsertSchema(settings).omit({
@@ -138,6 +142,26 @@ export const insertSettingsSchema = createInsertSchema(settings).omit({
   ]).optional(),
   businessHours: z.union([
     z.string().max(500, "Business hours text is too long"),
+    z.literal(""),
+    z.null(),
+  ]).optional(),
+  facebookUrl: z.union([
+    z.string().url("Please enter a valid URL"),
+    z.literal(""),
+    z.null(),
+  ]).optional(),
+  instagramUrl: z.union([
+    z.string().url("Please enter a valid URL"),
+    z.literal(""),
+    z.null(),
+  ]).optional(),
+  twitterUrl: z.union([
+    z.string().url("Please enter a valid URL"),
+    z.literal(""),
+    z.null(),
+  ]).optional(),
+  pinterestUrl: z.union([
+    z.string().url("Please enter a valid URL"),
     z.literal(""),
     z.null(),
   ]).optional(),
