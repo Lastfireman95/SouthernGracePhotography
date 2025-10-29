@@ -142,6 +142,9 @@ export class DatabaseStorage implements IStorage {
     if (!settingsRow) {
       const defaultSettings: InsertSettings = {
         schedulingEnabled: true,
+        heroText: "Capturing life's most precious moments",
+        welcomeText: "Welcome to Southern Grace Photos! We specialize in capturing your most precious moments with a timeless, elegant style. Every photo tells a story, and we're here to help you preserve yours beautifully.",
+        contactText: "Ready to capture your special moments? Let's start planning your session",
         packages: [
           {
             name: 'Essential',
@@ -197,9 +200,17 @@ export class DatabaseStorage implements IStorage {
         .set({
           schedulingEnabled: insertSettings.schedulingEnabled,
           packages: insertSettings.packages,
+          heroText: insertSettings.heroText,
+          welcomeText: insertSettings.welcomeText,
+          contactText: insertSettings.contactText,
           businessEmail: insertSettings.businessEmail,
           businessPhone: insertSettings.businessPhone,
           businessAddress: insertSettings.businessAddress,
+          businessHours: insertSettings.businessHours,
+          facebookUrl: insertSettings.facebookUrl,
+          instagramUrl: insertSettings.instagramUrl,
+          twitterUrl: insertSettings.twitterUrl,
+          pinterestUrl: insertSettings.pinterestUrl,
         })
         .where(eq(settings.id, existingRow.id))
         .returning();
