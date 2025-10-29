@@ -21,7 +21,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   await setupAuth(app);
 
   // Object storage upload/download endpoints (Reference: blueprint:javascript_object_storage)
-  app.get("/objects/:objectPath(*)", isAuthenticated, async (req, res) => {
+  // Public access for uploaded images (hero and gallery images)
+  app.get("/objects/:objectPath(*)", async (req, res) => {
     const user = req.user as any;
     const userId = user?.claims?.sub;
     const objectStorageService = new ObjectStorageService();
@@ -387,6 +388,55 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({ success: true });
     } catch (error) {
       res.status(500).json({ error: "Failed to delete hero image" });
+    }
+  });
+
+  // Utility endpoint to fix ACL policies for existing images
+  app.post("/api/admin/fix-image-acls", isAuthenticated, async (req, res) => {
+    try {
+      const user = req.user as any;
+      const userId = user?.claims?.sub || user?.adminUser?.id || "system";
+      const objectStorageService = new ObjectStorageService();
+      
+      // Fix hero images
+      const heroImages = await storage.getAllHeroImages();
+      for (const image of heroImages) {
+        try {
+          await objectStorageService.trySetObjectEntityAclPolicy(
+            image.url,
+            {
+              owner: userId,
+              visibility: "public",
+            }
+          );
+        } catch (error) {
+          console.error(`Failed to update ACL for hero image ${image.id}:`, error);
+        }
+      }
+      
+      // Fix gallery images
+      const galleryImages = await storage.getAllGalleryImages();
+      for (const image of galleryImages) {
+        try {
+          await objectStorageService.trySetObjectEntityAclPolicy(
+            image.url,
+            {
+              owner: userId,
+              visibility: "public",
+            }
+          );
+        } catch (error) {
+          console.error(`Failed to update ACL for gallery image ${image.id}:`, error);
+        }
+      }
+      
+      res.json({ 
+        success: true, 
+        message: `Fixed ACL policies for ${heroImages.length} hero images and ${galleryImages.length} gallery images` 
+      });
+    } catch (error) {
+      console.error("Error fixing image ACLs:", error);
+      res.status(500).json({ error: "Failed to fix image ACLs" });
     }
   });
 

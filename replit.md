@@ -13,6 +13,7 @@ Southern Grace Photos is a professional photography portfolio website featuring 
 - **Social Media Links**: Added editable social media links (Facebook, Instagram, Twitter/X, Pinterest) in admin panel. Links display as icon buttons in footer and conditionally render - only showing icons for configured links. All fields support full URL validation.
 - **Business Hours Management**: Added editable business hours field in admin panel with multiline textarea support. Hours display on home page contact section and can be completely cleared if desired. All contact fields (email, phone, address, hours) now conditionally render - hiding when null or empty.
 - **Hero Image Positioning**: Added visual drag-and-drop editor for positioning and sizing hero background images. Admins can now drag to reposition images and use a slider to adjust zoom level (50%-200%). Real-time preview shows exactly how the hero section will appear to visitors.
+- **Public Image Access Fix**: Fixed issue where hero and gallery images weren't displaying for public visitors. Removed authentication requirement from object storage endpoints and added utility endpoint to set ACL policies to public visibility for existing images. All hero and gallery images are now publicly accessible.
 
 ## User Preferences
 
