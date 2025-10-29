@@ -8,19 +8,31 @@ import { RotateCcw } from "lucide-react";
 interface HeroImagePositionEditorProps {
   imageUrl: string;
   initialPosition?: string;
+  initialSize?: string;
   onPositionChange: (position: string, scale: number) => void;
 }
 
 export default function HeroImagePositionEditor({
   imageUrl,
   initialPosition = "center 65%",
+  initialSize = "100%",
   onPositionChange,
 }: HeroImagePositionEditorProps) {
   const [isDragging, setIsDragging] = useState(false);
-  const [scale, setScale] = useState(100);
   const [position, setPosition] = useState({ x: 50, y: 65 });
   const containerRef = useRef<HTMLDivElement>(null);
   const dragStartRef = useRef({ x: 0, y: 0, posX: 50, posY: 65 });
+  const hasInitialized = useRef(false);
+
+  // Parse initial size to get scale value
+  const parseInitialSize = (size: string): number => {
+    if (size.includes("%")) {
+      return parseFloat(size);
+    }
+    return 100;
+  };
+
+  const [scale, setScale] = useState(() => parseInitialSize(initialSize));
 
   // Parse initial position
   useEffect(() => {
@@ -58,8 +70,18 @@ export default function HeroImagePositionEditor({
     setPosition({ x, y });
   }, [initialPosition]);
 
-  // Notify parent of position changes
+  // Update scale when initialSize changes
   useEffect(() => {
+    const newScale = parseInitialSize(initialSize);
+    setScale(newScale);
+  }, [initialSize]);
+
+  // Notify parent of position changes (but not on mount)
+  useEffect(() => {
+    if (!hasInitialized.current) {
+      hasInitialized.current = true;
+      return;
+    }
     const positionString = `${Math.round(position.x)}% ${Math.round(position.y)}%`;
     onPositionChange(positionString, scale);
   }, [position, scale, onPositionChange]);

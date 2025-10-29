@@ -21,6 +21,8 @@ export default function HeroImageManager() {
   const [backgroundPosition, setBackgroundPosition] = useState("center 65%");
   const [backgroundSize, setBackgroundSize] = useState("100%");
   const [editingImage, setEditingImage] = useState<HeroImage | null>(null);
+  const [editPosition, setEditPosition] = useState("center 65%");
+  const [editSize, setEditSize] = useState("100%");
 
   const { data: images = [], isLoading } = useQuery<HeroImage[]>({
     queryKey: ["/api/hero-images"],
@@ -157,14 +159,25 @@ export default function HeroImageManager() {
   };
 
   const handleEditPositionChange = (position: string, scale: number) => {
+    setEditPosition(position);
+    setEditSize(`${scale}%`);
+  };
+
+  const handleSaveEditedPosition = () => {
     if (!editingImage) return;
     updateImageMutation.mutate({
       id: editingImage.id,
       data: {
-        backgroundPosition: position,
-        backgroundSize: `${scale}%`,
+        backgroundPosition: editPosition,
+        backgroundSize: editSize,
       },
     });
+  };
+
+  const handleOpenEditDialog = (image: HeroImage) => {
+    setEditingImage(image);
+    setEditPosition(image.backgroundPosition);
+    setEditSize(image.backgroundSize || "100%");
   };
 
   if (isLoading) {
@@ -216,6 +229,7 @@ export default function HeroImageManager() {
             <HeroImagePositionEditor
               imageUrl={uploadedURL}
               initialPosition={backgroundPosition}
+              initialSize={backgroundSize}
               onPositionChange={handlePositionChange}
             />
           )}
@@ -264,7 +278,7 @@ export default function HeroImageManager() {
                     <Button
                       size="sm"
                       variant="outline"
-                      onClick={() => setEditingImage(image)}
+                      onClick={() => handleOpenEditDialog(image)}
                       data-testid={`button-edit-position-${image.id}`}
                     >
                       <Edit className="w-4 h-4 mr-1" />
@@ -309,7 +323,8 @@ export default function HeroImageManager() {
             <div className="space-y-4">
               <HeroImagePositionEditor
                 imageUrl={editingImage.url}
-                initialPosition={editingImage.backgroundPosition}
+                initialPosition={editPosition}
+                initialSize={editSize}
                 onPositionChange={handleEditPositionChange}
               />
               <div className="flex justify-end gap-2">
@@ -318,7 +333,14 @@ export default function HeroImageManager() {
                   onClick={() => setEditingImage(null)}
                   data-testid="button-cancel-edit"
                 >
-                  Close
+                  Cancel
+                </Button>
+                <Button
+                  onClick={handleSaveEditedPosition}
+                  disabled={updateImageMutation.isPending}
+                  data-testid="button-save-edit"
+                >
+                  {updateImageMutation.isPending ? "Saving..." : "Save Changes"}
                 </Button>
               </div>
             </div>
