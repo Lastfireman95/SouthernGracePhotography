@@ -1,0 +1,223 @@
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
+import { Plus, Trash2, Save } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+
+interface Package {
+  name: string;
+  price: string;
+  features: string[];
+  featured?: boolean;
+}
+
+interface AdminPanelProps {
+  packages: Package[];
+  onPackagesUpdate: (packages: Package[]) => void;
+  schedulingEnabled: boolean;
+  onSchedulingToggle: (enabled: boolean) => void;
+}
+
+export default function AdminPanel({ 
+  packages, 
+  onPackagesUpdate,
+  schedulingEnabled,
+  onSchedulingToggle 
+}: AdminPanelProps) {
+  const [editedPackages, setEditedPackages] = useState<Package[]>(packages);
+  const { toast } = useToast();
+
+  const handlePackageChange = (index: number, field: keyof Package, value: any) => {
+    const updated = [...editedPackages];
+    updated[index] = { ...updated[index], [field]: value };
+    setEditedPackages(updated);
+  };
+
+  const handleFeatureChange = (pkgIndex: number, featureIndex: number, value: string) => {
+    const updated = [...editedPackages];
+    updated[pkgIndex].features[featureIndex] = value;
+    setEditedPackages(updated);
+  };
+
+  const addFeature = (pkgIndex: number) => {
+    const updated = [...editedPackages];
+    updated[pkgIndex].features.push("");
+    setEditedPackages(updated);
+  };
+
+  const removeFeature = (pkgIndex: number, featureIndex: number) => {
+    const updated = [...editedPackages];
+    updated[pkgIndex].features.splice(featureIndex, 1);
+    setEditedPackages(updated);
+  };
+
+  const addPackage = () => {
+    setEditedPackages([...editedPackages, {
+      name: "New Package",
+      price: "0",
+      features: ["Feature 1"],
+      featured: false,
+    }]);
+  };
+
+  const removePackage = (index: number) => {
+    const updated = editedPackages.filter((_, i) => i !== index);
+    setEditedPackages(updated);
+  };
+
+  const handleSave = () => {
+    onPackagesUpdate(editedPackages);
+    toast({
+      title: "Settings saved!",
+      description: "Your pricing and scheduling settings have been updated.",
+    });
+  };
+
+  return (
+    <div className="py-16 md:py-24 px-6 bg-muted/30">
+      <div className="max-w-7xl mx-auto">
+        <div className="text-center mb-12">
+          <h2 className="font-serif text-4xl md:text-5xl font-semibold text-foreground mb-4">
+            Admin Settings
+          </h2>
+          <p className="text-lg text-muted-foreground">
+            Manage your pricing packages and booking availability
+          </p>
+        </div>
+
+        <div className="space-y-8">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center justify-between">
+                <span>Scheduling Settings</span>
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="flex items-center justify-between">
+                <div className="space-y-1">
+                  <Label htmlFor="scheduling-toggle" className="text-base font-medium">
+                    Accept New Bookings
+                  </Label>
+                  <p className="text-sm text-muted-foreground">
+                    Toggle off to prevent customers from scheduling new sessions
+                  </p>
+                </div>
+                <Switch
+                  id="scheduling-toggle"
+                  checked={schedulingEnabled}
+                  onCheckedChange={onSchedulingToggle}
+                  data-testid="switch-scheduling"
+                />
+              </div>
+            </CardContent>
+          </Card>
+
+          <div className="space-y-6">
+            {editedPackages.map((pkg, pkgIndex) => (
+              <Card key={pkgIndex}>
+                <CardHeader>
+                  <CardTitle className="flex items-center justify-between">
+                    <span>Package {pkgIndex + 1}</span>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => removePackage(pkgIndex)}
+                      data-testid={`button-remove-package-${pkgIndex}`}
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div className="space-y-2">
+                      <Label>Package Name</Label>
+                      <Input
+                        value={pkg.name}
+                        onChange={(e) => handlePackageChange(pkgIndex, 'name', e.target.value)}
+                        data-testid={`input-package-name-${pkgIndex}`}
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label>Price ($)</Label>
+                      <Input
+                        value={pkg.price}
+                        onChange={(e) => handlePackageChange(pkgIndex, 'price', e.target.value)}
+                        data-testid={`input-package-price-${pkgIndex}`}
+                      />
+                    </div>
+                    <div className="flex items-end">
+                      <div className="flex items-center space-x-2">
+                        <Switch
+                          checked={pkg.featured || false}
+                          onCheckedChange={(checked) => handlePackageChange(pkgIndex, 'featured', checked)}
+                          data-testid={`switch-featured-${pkgIndex}`}
+                        />
+                        <Label>Featured Package</Label>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label>Features</Label>
+                    {pkg.features.map((feature, featureIndex) => (
+                      <div key={featureIndex} className="flex gap-2">
+                        <Input
+                          value={feature}
+                          onChange={(e) => handleFeatureChange(pkgIndex, featureIndex, e.target.value)}
+                          placeholder="Feature description"
+                          data-testid={`input-feature-${pkgIndex}-${featureIndex}`}
+                        />
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => removeFeature(pkgIndex, featureIndex)}
+                          data-testid={`button-remove-feature-${pkgIndex}-${featureIndex}`}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    ))}
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => addFeature(pkgIndex)}
+                      data-testid={`button-add-feature-${pkgIndex}`}
+                    >
+                      <Plus className="h-4 w-4 mr-2" />
+                      Add Feature
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+
+          <div className="flex flex-col sm:flex-row gap-4">
+            <Button
+              variant="outline"
+              onClick={addPackage}
+              data-testid="button-add-package"
+              className="rounded-full"
+            >
+              <Plus className="h-4 w-4 mr-2" />
+              Add Package
+            </Button>
+            <Button
+              onClick={handleSave}
+              data-testid="button-save-settings"
+              className="rounded-full"
+            >
+              <Save className="h-4 w-4 mr-2" />
+              Save All Changes
+            </Button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -23,6 +23,7 @@ export default function Navigation({ onNavigate }: NavigationProps) {
     { label: 'Gallery', section: 'gallery' },
     { label: 'Packages', section: 'packages' },
     { label: 'Contact', section: 'contact' },
+    { label: 'Admin', section: 'admin' },
   ];
 
   return (

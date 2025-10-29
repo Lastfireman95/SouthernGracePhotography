@@ -21,7 +21,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { Mail, Phone, MapPin, Clock } from "lucide-react";
+import { Mail, Phone, MapPin, Clock, AlertCircle } from "lucide-react";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 const contactSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters"),
@@ -34,7 +35,11 @@ const contactSchema = z.object({
 
 type ContactFormData = z.infer<typeof contactSchema>;
 
-export default function ContactForm() {
+interface ContactFormProps {
+  schedulingEnabled?: boolean;
+}
+
+export default function ContactForm({ schedulingEnabled = true }: ContactFormProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { toast } = useToast();
 
@@ -79,6 +84,16 @@ export default function ContactForm() {
 
         <div className="grid grid-cols-1 lg:grid-cols-5 gap-8 lg:gap-12">
           <div className="lg:col-span-3">
+            {!schedulingEnabled && (
+              <Alert className="mb-6">
+                <AlertCircle className="h-4 w-4" />
+                <AlertTitle>Booking Currently Unavailable</AlertTitle>
+                <AlertDescription>
+                  We're not accepting new bookings at this time. Please check back later or contact us directly for more information.
+                </AlertDescription>
+              </Alert>
+            )}
+            
             <Form {...form}>
               <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -190,10 +205,10 @@ export default function ContactForm() {
                   type="submit"
                   size="lg"
                   className="w-full md:w-auto rounded-full px-8"
-                  disabled={isSubmitting}
+                  disabled={isSubmitting || !schedulingEnabled}
                   data-testid="button-submit"
                 >
-                  {isSubmitting ? "Sending..." : "Send Message"}
+                  {isSubmitting ? "Sending..." : schedulingEnabled ? "Send Message" : "Booking Disabled"}
                 </Button>
               </form>
             </Form>

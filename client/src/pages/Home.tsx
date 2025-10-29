@@ -1,10 +1,11 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import Navigation from "@/components/Navigation";
 import Hero from "@/components/Hero";
 import Gallery from "@/components/Gallery";
 import Packages from "@/components/Packages";
 import ContactForm from "@/components/ContactForm";
 import Footer from "@/components/Footer";
+import AdminPanel from "@/components/AdminPanel";
 import heroImage from '@assets/image_1761697107343.png';
 import image1 from '@assets/image_1761697456819.png';
 import image2 from '@assets/image_1761697465159.png';
@@ -16,6 +17,9 @@ export default function Home() {
   const galleryRef = useRef<HTMLDivElement>(null);
   const packagesRef = useRef<HTMLDivElement>(null);
   const homeRef = useRef<HTMLDivElement>(null);
+  const adminRef = useRef<HTMLDivElement>(null);
+
+  const [schedulingEnabled, setSchedulingEnabled] = useState(true);
 
   const handleNavigate = (section: string) => {
     const refs = {
@@ -23,6 +27,7 @@ export default function Home() {
       gallery: galleryRef,
       packages: packagesRef,
       contact: contactRef,
+      admin: adminRef,
     };
 
     const targetRef = refs[section as keyof typeof refs];
@@ -47,7 +52,7 @@ export default function Home() {
     { src: image3, alt: 'Mother daughter Christmas photo', category: 'Family' },
   ];
 
-  const packages = [
+  const initialPackages = [
     {
       name: 'Essential',
       price: '299',
@@ -84,6 +89,8 @@ export default function Home() {
     },
   ];
 
+  const [packages, setPackages] = useState(initialPackages);
+
   return (
     <div className="min-h-screen">
       <Navigation onNavigate={handleNavigate} />
@@ -101,7 +108,16 @@ export default function Home() {
       </div>
       
       <div ref={contactRef}>
-        <ContactForm />
+        <ContactForm schedulingEnabled={schedulingEnabled} />
+      </div>
+
+      <div ref={adminRef}>
+        <AdminPanel
+          packages={packages}
+          onPackagesUpdate={setPackages}
+          schedulingEnabled={schedulingEnabled}
+          onSchedulingToggle={setSchedulingEnabled}
+        />
       </div>
       
       <Footer />
