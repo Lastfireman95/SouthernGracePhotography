@@ -68,15 +68,16 @@ Preferred communication style: Simple, everyday language.
 - Connection pooling via @neondatabase/serverless
 
 **Database Schema (Drizzle ORM):**
-- `sessions` table for Replit Auth session storage
-- `users` table for authenticated users (email, name, profile image)
+- `sessions` table for session storage (shared by both auth methods)
+- `users` table for Replit Auth users (email, firstName, lastName, profileImageUrl)
+- `admin_users` table for local username/password admin accounts (username, passwordHash)
 - `contact_submissions` table for customer inquiries
 - `settings` table for site configuration (packages, scheduling toggle, business contact info)
   - Includes: businessEmail, businessPhone, businessAddress fields
   - Contact fields are validated (email format, phone format, address length)
   - Null values are normalized to empty strings for consistent display
 - `gallery_images` table for portfolio images with categories and ordering
-- `hero_images` table for homepage background images with active flag
+- `hero_images` table for homepage background images with active flag and background positioning
 
 **Migration Strategy:**
 - Drizzle Kit configured for schema migrations
@@ -91,19 +92,35 @@ Preferred communication style: Simple, everyday language.
 
 ### Authentication and Authorization
 
-**Current Implementation:**
-- Replit Auth (OpenID Connect) for secure authentication
-- Support for Google, GitHub, X, Apple, and email/password login
-- Session-based authentication with PostgreSQL session store
-- `isAuthenticated` middleware protects admin API routes
+**Dual Authentication System:**
+The application supports two independent authentication methods:
 
-**Protected Routes:**
-- `GET /api/contacts` - View customer inquiries (admin only)
-- `PUT /api/settings` - Update packages and scheduling (admin only)
-- `POST/PATCH/DELETE /api/gallery-images/*` - Manage gallery (admin only)
-- `POST/PATCH/DELETE /api/hero-images/*` - Manage hero images (admin only)
-- `POST /api/objects/upload` - Get upload URLs (admin only)
-- `GET /objects/*` - Download protected uploaded files (admin only)
+1. **Replit Auth (OIDC)** - For site owner access:
+   - Supports Google, GitHub, X (Twitter), Apple, and Replit email/password
+   - OpenID Connect protocol with token refresh capability
+   - Stores user profiles in `users` table
+   - Login via `/api/login`, callback at `/api/callback`, logout at `/api/logout`
+
+2. **Local Username/Password** - For delegated admin access:
+   - Designed for team members, contractors, or other trusted users
+   - Credentials stored in `admin_users` table with bcrypt-hashed passwords
+   - Login via `POST /api/admin/login`, logout via `POST /api/admin/logout`
+   - Managed via Admin Users tab in admin panel
+
+**Authentication Middleware:**
+- `isAuthenticated` middleware supports both auth methods
+- Checks for either Replit Auth session (with token refresh) or local admin session
+- Protects all admin API routes and admin panel pages
+- Unauthenticated requests to `/admin` redirect to `/admin/login`
+
+**Protected Routes (Both Auth Methods):**
+- `GET /api/contacts` - View customer inquiries
+- `PUT /api/settings` - Update packages and scheduling
+- `POST/PATCH/DELETE /api/gallery-images/*` - Manage gallery
+- `POST/PATCH/DELETE /api/hero-images/*` - Manage hero images
+- `POST /api/objects/upload` - Get upload URLs
+- `GET /objects/*` - Download protected uploaded files
+- `GET/POST/DELETE /api/admin/users/*` - Manage admin user accounts
 
 **Public Routes:**
 - `GET /api/settings` - View packages and availability
@@ -112,9 +129,10 @@ Preferred communication style: Simple, everyday language.
 - `GET /api/hero-images/active` - View active hero image
 
 **Session Management:**
-- 1-week session TTL with automatic refresh
+- 1-week session TTL (applies to both auth methods)
 - Secure HTTP-only cookies
-- PostgreSQL-backed session storage for reliability
+- PostgreSQL-backed session storage (shared by both auth methods)
+- Automatic token refresh for Replit Auth users only
 
 ### External Dependencies
 
@@ -134,7 +152,8 @@ Preferred communication style: Simple, everyday language.
 
 **Authentication & Storage:**
 - openid-client - OpenID Connect client for Replit Auth
-- passport & passport-local - Authentication middleware
+- passport & passport-local - Authentication middleware (supports both OIDC and local strategies)
+- bcryptjs - Secure password hashing for local admin users
 - @google-cloud/storage - Object storage client
 - memoizee - Caching for auth configuration
 
@@ -158,14 +177,17 @@ Preferred communication style: Simple, everyday language.
 - Responsive navigation with mobile menu
 
 **Admin Features (Authentication Required):**
-- Secure login via Replit Auth (Google, GitHub, email, etc.)
-- Admin dashboard at `/admin` route (redirects here after successful login)
+- **Dual login options** at `/admin/login`:
+  - Replit Auth for owner (Google, GitHub, X, Apple, or Replit account)
+  - Username/password for delegated admin users
+- Admin dashboard at `/admin` route (redirects to `/admin/login` if not authenticated)
 - Package management (add, edit, delete packages)
 - Feature list editing per package
 - Scheduling enable/disable toggle
 - Business contact information management (email, phone, address)
-- Gallery image management (upload, categorize, delete)
-- Hero/background image management (upload, activate, delete)
+- Gallery image management (upload, categorize, delete, reorder)
+- Hero/background image management (upload, activate, delete, adjust position)
+- **Admin user management** (create, view, delete username/password accounts)
 - Settings and image data persistence via PostgreSQL
 - Image upload via drag-and-drop or file picker
 - Real-time image preview and management
