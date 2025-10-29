@@ -158,6 +158,9 @@ export class DatabaseStorage implements IStorage {
         .set({
           schedulingEnabled: insertSettings.schedulingEnabled,
           packages: insertSettings.packages,
+          businessEmail: insertSettings.businessEmail,
+          businessPhone: insertSettings.businessPhone,
+          businessAddress: insertSettings.businessAddress,
         })
         .where(eq(settings.id, existingRow.id))
         .returning();
