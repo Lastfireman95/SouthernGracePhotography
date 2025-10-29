@@ -1,12 +1,15 @@
 // Reference: blueprint:javascript_log_in_with_replit and blueprint:javascript_database
 import { 
   users,
+  adminUsers,
   galleryImages,
   heroImages,
   contactSubmissions,
   settings,
   type User,
   type UpsertUser,
+  type AdminUser,
+  type InsertAdminUser,
   type Contact,
   type InsertContact,
   type Settings,
@@ -23,6 +26,12 @@ export interface IStorage {
   // User operations (required for Replit Auth)
   getUser(id: string): Promise<User | undefined>;
   upsertUser(user: UpsertUser): Promise<User>;
+  
+  // Admin user operations (username/password authentication)
+  createAdminUser(username: string, passwordHash: string): Promise<AdminUser>;
+  getAdminUserByUsername(username: string): Promise<AdminUser | undefined>;
+  getAllAdminUsers(): Promise<AdminUser[]>;
+  deleteAdminUser(id: string): Promise<void>;
   
   // Contact operations
   createContact(contact: InsertContact): Promise<Contact>;
@@ -62,13 +71,42 @@ export class DatabaseStorage implements IStorage {
       .onConflictDoUpdate({
         target: users.email,
         set: {
-          name: userData.name,
-          profileImage: userData.profileImage,
+          firstName: userData.firstName,
+          lastName: userData.lastName,
+          profileImageUrl: userData.profileImageUrl,
           updatedAt: new Date(),
         },
       })
       .returning();
     return user;
+  }
+
+  // Admin user operations (username/password authentication)
+  async createAdminUser(username: string, passwordHash: string): Promise<AdminUser> {
+    const [adminUser] = await db
+      .insert(adminUsers)
+      .values({ username, passwordHash })
+      .returning();
+    return adminUser;
+  }
+
+  async getAdminUserByUsername(username: string): Promise<AdminUser | undefined> {
+    const [adminUser] = await db
+      .select()
+      .from(adminUsers)
+      .where(eq(adminUsers.username, username));
+    return adminUser;
+  }
+
+  async getAllAdminUsers(): Promise<AdminUser[]> {
+    return await db
+      .select()
+      .from(adminUsers)
+      .orderBy(desc(adminUsers.createdAt));
+  }
+
+  async deleteAdminUser(id: string): Promise<void> {
+    await db.delete(adminUsers).where(eq(adminUsers.id, id));
   }
 
   // Contact operations
