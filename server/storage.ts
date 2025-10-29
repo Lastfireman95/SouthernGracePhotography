@@ -1,105 +1,195 @@
-import { type Contact, type InsertContact, type Settings, type InsertSettings } from "@shared/schema";
-import { randomUUID } from "crypto";
+// Reference: blueprint:javascript_log_in_with_replit and blueprint:javascript_database
+import { 
+  users,
+  galleryImages,
+  contactSubmissions,
+  settings,
+  type User,
+  type UpsertUser,
+  type Contact,
+  type InsertContact,
+  type Settings,
+  type InsertSettings,
+  type GalleryImage,
+  type InsertGalleryImage
+} from "@shared/schema";
+import { db } from "./db";
+import { eq, desc } from "drizzle-orm";
 
 export interface IStorage {
+  // User operations (required for Replit Auth)
+  getUser(id: string): Promise<User | undefined>;
+  upsertUser(user: UpsertUser): Promise<User>;
+  
+  // Contact operations
   createContact(contact: InsertContact): Promise<Contact>;
   getAllContacts(): Promise<Contact[]>;
   getContact(id: string): Promise<Contact | undefined>;
   
+  // Settings operations
   getSettings(): Promise<Settings | undefined>;
   updateSettings(settings: InsertSettings): Promise<Settings>;
+  
+  // Gallery image operations
+  createGalleryImage(image: InsertGalleryImage): Promise<GalleryImage>;
+  getAllGalleryImages(): Promise<GalleryImage[]>;
+  getGalleryImage(id: string): Promise<GalleryImage | undefined>;
+  updateGalleryImage(id: string, image: Partial<InsertGalleryImage>): Promise<GalleryImage>;
+  deleteGalleryImage(id: string): Promise<void>;
 }
 
-export class MemStorage implements IStorage {
-  private contacts: Map<string, Contact>;
-  private settings: Settings | undefined;
-
-  constructor() {
-    this.contacts = new Map();
-    this.settings = {
-      id: randomUUID(),
-      schedulingEnabled: true,
-      packages: [
-        {
-          name: 'Essential',
-          price: '299',
-          features: [
-            '1 hour session',
-            '20 edited digital photos',
-            'Online gallery',
-            'Print release',
-          ],
-        },
-        {
-          name: 'Signature',
-          price: '499',
-          featured: true,
-          features: [
-            '2 hour session',
-            '50 edited digital photos',
-            'Online gallery',
-            'Print release',
-            'Custom USB drive',
-          ],
-        },
-        {
-          name: 'Premium',
-          price: '799',
-          features: [
-            '3 hour session',
-            '100 edited digital photos',
-            'Online gallery',
-            'Print release',
-            'Custom album & USB',
-            'Multiple locations',
-          ],
-        },
-      ],
-    };
+export class DatabaseStorage implements IStorage {
+  // User operations (required for Replit Auth)
+  async getUser(id: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.id, id));
+    return user;
   }
 
+  async upsertUser(userData: UpsertUser): Promise<User> {
+    const [user] = await db
+      .insert(users)
+      .values(userData)
+      .onConflictDoUpdate({
+        target: users.id,
+        set: {
+          ...userData,
+          updatedAt: new Date(),
+        },
+      })
+      .returning();
+    return user;
+  }
+
+  // Contact operations
   async createContact(insertContact: InsertContact): Promise<Contact> {
-    const id = randomUUID();
-    const contact: Contact = {
-      ...insertContact,
-      preferredDate: insertContact.preferredDate ?? null,
-      id,
-      createdAt: new Date(),
-    };
-    this.contacts.set(id, contact);
+    const [contact] = await db
+      .insert(contactSubmissions)
+      .values(insertContact)
+      .returning();
     return contact;
   }
 
   async getAllContacts(): Promise<Contact[]> {
-    return Array.from(this.contacts.values()).sort(
-      (a, b) => b.createdAt.getTime() - a.createdAt.getTime()
-    );
+    return await db
+      .select()
+      .from(contactSubmissions)
+      .orderBy(desc(contactSubmissions.createdAt));
   }
 
   async getContact(id: string): Promise<Contact | undefined> {
-    return this.contacts.get(id);
+    const [contact] = await db
+      .select()
+      .from(contactSubmissions)
+      .where(eq(contactSubmissions.id, id));
+    return contact;
   }
 
+  // Settings operations
   async getSettings(): Promise<Settings | undefined> {
-    return this.settings;
+    const [settingsRow] = await db.select().from(settings).limit(1);
+    
+    // If no settings exist, create default settings
+    if (!settingsRow) {
+      const defaultSettings: InsertSettings = {
+        schedulingEnabled: true,
+        packages: [
+          {
+            name: 'Essential',
+            price: '299',
+            features: [
+              '1 hour session',
+              '20 edited digital photos',
+              'Online gallery',
+              'Print release',
+            ],
+          },
+          {
+            name: 'Signature',
+            price: '499',
+            featured: true,
+            features: [
+              '2 hour session',
+              '50 edited digital photos',
+              'Online gallery',
+              'Print release',
+              'Custom USB drive',
+            ],
+          },
+          {
+            name: 'Premium',
+            price: '799',
+            features: [
+              '3 hour session',
+              '100 edited digital photos',
+              'Online gallery',
+              'Print release',
+              'Custom album & USB',
+              'Multiple locations',
+            ],
+          },
+        ],
+      };
+      return await this.updateSettings(defaultSettings);
+    }
+    
+    return settingsRow;
   }
 
   async updateSettings(insertSettings: InsertSettings): Promise<Settings> {
-    if (this.settings) {
-      this.settings = {
-        id: this.settings.id,
-        schedulingEnabled: insertSettings.schedulingEnabled ?? this.settings.schedulingEnabled,
-        packages: insertSettings.packages,
-      };
+    const existing = await this.getSettings();
+    
+    if (existing) {
+      const [updated] = await db
+        .update(settings)
+        .set(insertSettings)
+        .where(eq(settings.id, existing.id))
+        .returning();
+      return updated;
     } else {
-      this.settings = {
-        id: randomUUID(),
-        schedulingEnabled: insertSettings.schedulingEnabled ?? true,
-        packages: insertSettings.packages,
-      };
+      const [created] = await db
+        .insert(settings)
+        .values(insertSettings)
+        .returning();
+      return created;
     }
-    return this.settings;
+  }
+
+  // Gallery image operations
+  async createGalleryImage(insertImage: InsertGalleryImage): Promise<GalleryImage> {
+    const [image] = await db
+      .insert(galleryImages)
+      .values(insertImage)
+      .returning();
+    return image;
+  }
+
+  async getAllGalleryImages(): Promise<GalleryImage[]> {
+    return await db
+      .select()
+      .from(galleryImages)
+      .orderBy(galleryImages.order);
+  }
+
+  async getGalleryImage(id: string): Promise<GalleryImage | undefined> {
+    const [image] = await db
+      .select()
+      .from(galleryImages)
+      .where(eq(galleryImages.id, id));
+    return image;
+  }
+
+  async updateGalleryImage(id: string, imageData: Partial<InsertGalleryImage>): Promise<GalleryImage> {
+    const [updated] = await db
+      .update(galleryImages)
+      .set(imageData)
+      .where(eq(galleryImages.id, id))
+      .returning();
+    return updated;
+  }
+
+  async deleteGalleryImage(id: string): Promise<void> {
+    await db.delete(galleryImages).where(eq(galleryImages.id, id));
   }
 }
 
-export const storage = new MemStorage();
+export const storage = new DatabaseStorage();
