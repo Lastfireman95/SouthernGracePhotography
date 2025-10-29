@@ -4,6 +4,7 @@ import type { Settings, GalleryImage, HeroImage } from "@shared/schema";
 import Navigation from "@/components/Navigation";
 import Hero from "@/components/Hero";
 import Gallery from "@/components/Gallery";
+import Welcome from "@/components/Welcome";
 import Packages from "@/components/Packages";
 import ContactForm from "@/components/ContactForm";
 import Footer from "@/components/Footer";
@@ -132,6 +133,8 @@ export default function Home() {
       <div ref={galleryRef}>
         <Gallery images={galleryImages.map(img => ({ src: img.url, alt: img.alt, category: img.category }))} />
       </div>
+      
+      <Welcome welcomeText={settings?.welcomeText} />
       
       <div ref={packagesRef}>
         <Packages packages={packages} onBookClick={handleContactClick} />
