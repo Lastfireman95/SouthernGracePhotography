@@ -6,6 +6,10 @@ import Packages from "@/components/Packages";
 import ContactForm from "@/components/ContactForm";
 import Footer from "@/components/Footer";
 import heroImage from '@assets/image_1761697107343.png';
+import image1 from '@assets/image_1761697456819.png';
+import image2 from '@assets/image_1761697465159.png';
+import image3 from '@assets/image_1761697472329.png';
+import image4 from '@assets/image_1761697486262.png';
 
 export default function Home() {
   const contactRef = useRef<HTMLDivElement>(null);
@@ -33,14 +37,14 @@ export default function Home() {
 
   const galleryImages = [
     { src: heroImage, alt: 'Senior portrait with vintage truck', category: 'Seniors' },
-    { src: heroImage, alt: 'Wedding couple portrait', category: 'Weddings' },
-    { src: heroImage, alt: 'Family outdoor session', category: 'Family' },
+    { src: image1, alt: 'Sisters autumn portrait', category: 'Family' },
+    { src: image2, alt: 'Christmas mini session with sisters', category: 'Holiday' },
+    { src: image3, alt: 'Christmas outdoor family session', category: 'Holiday' },
+    { src: image4, alt: 'Christmas props setup', category: 'Holiday' },
     { src: heroImage, alt: 'Senior graduation photo', category: 'Seniors' },
-    { src: heroImage, alt: 'Engagement session', category: 'Weddings' },
-    { src: heroImage, alt: 'Newborn photography', category: 'Newborns' },
-    { src: heroImage, alt: 'Maternity photography', category: 'Family' },
-    { src: heroImage, alt: 'Bridal portrait', category: 'Weddings' },
-    { src: heroImage, alt: 'Senior outdoor portrait', category: 'Seniors' },
+    { src: image1, alt: 'Best friends portrait', category: 'Seniors' },
+    { src: image2, alt: 'Holiday mini session', category: 'Holiday' },
+    { src: image3, alt: 'Mother daughter Christmas photo', category: 'Family' },
   ];
 
   const packages = [
