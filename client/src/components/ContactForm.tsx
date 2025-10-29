@@ -38,10 +38,10 @@ interface ContactFormProps {
 
 export default function ContactForm({ 
   schedulingEnabled = true,
-  businessEmail = "info@southerngracephotos.com",
-  businessPhone = "(555) 123-4567",
-  businessAddress = "Serving the Greater Southern Region",
-  businessHours = "Mon-Fri: 9am - 6pm\nSat: By appointment"
+  businessEmail,
+  businessPhone,
+  businessAddress,
+  businessHours
 }: ContactFormProps) {
   const { toast } = useToast();
 
@@ -231,49 +231,57 @@ export default function ContactForm({
           </div>
 
           <div className="lg:col-span-2 space-y-6">
-            <div className="flex items-start gap-4">
-              <div className="bg-primary/10 p-3 rounded-md">
-                <Mail className="w-6 h-6 text-primary" />
+            {businessEmail && (
+              <div className="flex items-start gap-4">
+                <div className="bg-primary/10 p-3 rounded-md">
+                  <Mail className="w-6 h-6 text-primary" />
+                </div>
+                <div>
+                  <h3 className="font-semibold text-foreground mb-1">Email</h3>
+                  <p className="text-muted-foreground" data-testid="text-business-email">{businessEmail}</p>
+                </div>
               </div>
-              <div>
-                <h3 className="font-semibold text-foreground mb-1">Email</h3>
-                <p className="text-muted-foreground" data-testid="text-business-email">{businessEmail}</p>
-              </div>
-            </div>
+            )}
 
-            <div className="flex items-start gap-4">
-              <div className="bg-primary/10 p-3 rounded-md">
-                <Phone className="w-6 h-6 text-primary" />
+            {businessPhone && (
+              <div className="flex items-start gap-4">
+                <div className="bg-primary/10 p-3 rounded-md">
+                  <Phone className="w-6 h-6 text-primary" />
+                </div>
+                <div>
+                  <h3 className="font-semibold text-foreground mb-1">Phone</h3>
+                  <p className="text-muted-foreground" data-testid="text-business-phone">{businessPhone}</p>
+                </div>
               </div>
-              <div>
-                <h3 className="font-semibold text-foreground mb-1">Phone</h3>
-                <p className="text-muted-foreground" data-testid="text-business-phone">{businessPhone}</p>
-              </div>
-            </div>
+            )}
 
-            <div className="flex items-start gap-4">
-              <div className="bg-primary/10 p-3 rounded-md">
-                <MapPin className="w-6 h-6 text-primary" />
+            {businessAddress && (
+              <div className="flex items-start gap-4">
+                <div className="bg-primary/10 p-3 rounded-md">
+                  <MapPin className="w-6 h-6 text-primary" />
+                </div>
+                <div>
+                  <h3 className="font-semibold text-foreground mb-1">Location</h3>
+                  <p className="text-muted-foreground" data-testid="text-business-address">{businessAddress}</p>
+                </div>
               </div>
-              <div>
-                <h3 className="font-semibold text-foreground mb-1">Location</h3>
-                <p className="text-muted-foreground" data-testid="text-business-address">{businessAddress}</p>
-              </div>
-            </div>
+            )}
 
-            <div className="flex items-start gap-4">
-              <div className="bg-primary/10 p-3 rounded-md">
-                <Clock className="w-6 h-6 text-primary" />
+            {businessHours && (
+              <div className="flex items-start gap-4">
+                <div className="bg-primary/10 p-3 rounded-md">
+                  <Clock className="w-6 h-6 text-primary" />
+                </div>
+                <div>
+                  <h3 className="font-semibold text-foreground mb-1">Business Hours</h3>
+                  {businessHours.split('\n').map((line, index) => (
+                    <p key={index} className="text-muted-foreground" data-testid={`text-business-hours-${index}`}>
+                      {line}
+                    </p>
+                  ))}
+                </div>
               </div>
-              <div>
-                <h3 className="font-semibold text-foreground mb-1">Business Hours</h3>
-                {businessHours.split('\n').map((line, index) => (
-                  <p key={index} className="text-muted-foreground" data-testid={`text-business-hours-${index}`}>
-                    {line}
-                  </p>
-                ))}
-              </div>
-            </div>
+            )}
           </div>
         </div>
       </div>

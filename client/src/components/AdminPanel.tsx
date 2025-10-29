@@ -105,10 +105,10 @@ export default function AdminPanel({
     mutationFn: async (data: { 
       schedulingEnabled: boolean; 
       packages: any;
-      businessEmail?: string;
-      businessPhone?: string;
-      businessAddress?: string;
-      businessHours?: string;
+      businessEmail?: string | null;
+      businessPhone?: string | null;
+      businessAddress?: string | null;
+      businessHours?: string | null;
     }) => {
       const res = await apiRequest("PUT", "/api/settings", data);
       return await res.json();
@@ -120,6 +120,7 @@ export default function AdminPanel({
         businessEmail: data.businessEmail,
         businessPhone: data.businessPhone,
         businessAddress: data.businessAddress,
+        businessHours: data.businessHours,
       });
       toast({
         title: "Settings saved!",
@@ -139,10 +140,10 @@ export default function AdminPanel({
     updateSettingsMutation.mutate({
       schedulingEnabled: editedSchedulingEnabled,
       packages: editedPackages,
-      businessEmail: editedBusinessEmail || undefined,
-      businessPhone: editedBusinessPhone || undefined,
-      businessAddress: editedBusinessAddress || undefined,
-      businessHours: editedBusinessHours || undefined,
+      businessEmail: editedBusinessEmail.trim() || null,
+      businessPhone: editedBusinessPhone.trim() || null,
+      businessAddress: editedBusinessAddress.trim() || null,
+      businessHours: editedBusinessHours.trim() || null,
     });
   };
 
