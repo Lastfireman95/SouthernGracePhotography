@@ -86,6 +86,9 @@ export const settings = pgTable("settings", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   schedulingEnabled: boolean("scheduling_enabled").notNull().default(true),
   packages: jsonb("packages").notNull(),
+  businessEmail: text("business_email"),
+  businessPhone: text("business_phone"),
+  businessAddress: text("business_address"),
 });
 
 export const insertSettingsSchema = createInsertSchema(settings).omit({
