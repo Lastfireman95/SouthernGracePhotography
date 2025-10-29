@@ -8,9 +8,12 @@ import {
   insertContactSchema, 
   insertSettingsSchema, 
   insertGalleryImageSchema,
-  insertHeroImageSchema 
+  insertHeroImageSchema,
+  insertAdminUserSchema
 } from "@shared/schema";
 import { z } from "zod";
+import bcrypt from "bcryptjs";
+import passport from "passport";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Setup authentication
@@ -18,7 +21,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Object storage upload/download endpoints (Reference: blueprint:javascript_object_storage)
   app.get("/objects/:objectPath(*)", isAuthenticated, async (req, res) => {
-    const userId = req.user?.claims?.sub;
+    const user = req.user as any;
+    const userId = user?.claims?.sub;
     const objectStorageService = new ObjectStorageService();
     try {
       const objectFile = await objectStorageService.getObjectEntityFile(req.path);
@@ -48,12 +52,110 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Auth routes
   app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const sessionUser = req.user as any;
+      
+      // Check if this is a local admin user
+      if (sessionUser?.adminUser) {
+        return res.json({
+          id: sessionUser.adminUser.id,
+          username: sessionUser.adminUser.username,
+          isAdminUser: true,
+        });
+      }
+      
+      // Otherwise, it's a Replit Auth user
+      const userId = sessionUser.claims.sub;
       const user = await storage.getUser(userId);
       res.json(user);
     } catch (error) {
       console.error("Error fetching user:", error);
       res.status(500).json({ message: "Failed to fetch user" });
+    }
+  });
+
+  // Admin user authentication routes
+  app.post('/api/admin/login', (req, res, next) => {
+    passport.authenticate('local', (err: any, user: any, info: any) => {
+      if (err) {
+        return res.status(500).json({ error: "Authentication error" });
+      }
+      if (!user) {
+        return res.status(401).json({ error: info?.message || "Invalid credentials" });
+      }
+      req.logIn(user, (err) => {
+        if (err) {
+          return res.status(500).json({ error: "Login failed" });
+        }
+        return res.json({ success: true, user: user.adminUser });
+      });
+    })(req, res, next);
+  });
+
+  app.post('/api/admin/logout', (req, res) => {
+    req.logout(() => {
+      res.json({ success: true });
+    });
+  });
+
+  // Admin user management routes (protected)
+  app.post('/api/admin/users', isAuthenticated, async (req, res) => {
+    try {
+      const validatedData = insertAdminUserSchema.parse(req.body);
+      
+      // Check if username already exists
+      const existingUser = await storage.getAdminUserByUsername(validatedData.username);
+      if (existingUser) {
+        return res.status(400).json({ error: "Username already exists" });
+      }
+      
+      // Hash the password
+      const passwordHash = await bcrypt.hash(validatedData.password, 10);
+      
+      // Create the user
+      const adminUser = await storage.createAdminUser(validatedData.username, passwordHash);
+      
+      // Return user without password hash
+      res.json({
+        id: adminUser.id,
+        username: adminUser.username,
+        createdAt: adminUser.createdAt,
+      });
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ error: error.errors });
+      } else {
+        console.error("Error creating admin user:", error);
+        res.status(500).json({ error: "Failed to create admin user" });
+      }
+    }
+  });
+
+  app.get('/api/admin/users', isAuthenticated, async (_req, res) => {
+    try {
+      const adminUsers = await storage.getAllAdminUsers();
+      
+      // Return users without password hashes
+      const sanitizedUsers = adminUsers.map(user => ({
+        id: user.id,
+        username: user.username,
+        createdAt: user.createdAt,
+      }));
+      
+      res.json(sanitizedUsers);
+    } catch (error) {
+      console.error("Error fetching admin users:", error);
+      res.status(500).json({ error: "Failed to fetch admin users" });
+    }
+  });
+
+  app.delete('/api/admin/users/:id', isAuthenticated, async (req, res) => {
+    try {
+      const { id } = req.params;
+      await storage.deleteAdminUser(id);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error deleting admin user:", error);
+      res.status(500).json({ error: "Failed to delete admin user" });
     }
   });
 
@@ -131,7 +233,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/gallery-images", isAuthenticated, async (req, res) => {
     try {
-      const userId = req.user?.claims?.sub;
+      const user = req.user as any;
+      const userId = user?.claims?.sub;
       if (!req.body.imageURL) {
         return res.status(400).json({ error: "imageURL is required" });
       }
@@ -202,7 +305,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/hero-images", isAuthenticated, async (req, res) => {
     try {
-      const userId = req.user?.claims?.sub;
+      const user = req.user as any;
+      const userId = user?.claims?.sub;
       if (!req.body.imageURL) {
         return res.status(400).json({ error: "imageURL is required" });
       }

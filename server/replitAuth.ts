@@ -1,12 +1,14 @@
 // Reference: blueprint:javascript_log_in_with_replit
 import * as client from "openid-client";
 import { Strategy, type VerifyFunction } from "openid-client/passport";
+import { Strategy as LocalStrategy } from "passport-local";
 
 import passport from "passport";
 import session from "express-session";
 import type { Express, RequestHandler } from "express";
 import memoize from "memoizee";
 import connectPg from "connect-pg-simple";
+import bcrypt from "bcryptjs";
 import { storage } from "./storage";
 
 const getOidcConfig = memoize(
@@ -102,6 +104,33 @@ export async function setupAuth(app: Express) {
     }
   };
 
+  // Set up local strategy for username/password authentication
+  passport.use('local', new LocalStrategy(
+    async (username, password, done) => {
+      try {
+        const adminUser = await storage.getAdminUserByUsername(username);
+        if (!adminUser) {
+          return done(null, false, { message: "Invalid username or password" });
+        }
+
+        const isValid = await bcrypt.compare(password, adminUser.passwordHash);
+        if (!isValid) {
+          return done(null, false, { message: "Invalid username or password" });
+        }
+
+        // Return user object with adminUser flag
+        return done(null, { 
+          adminUser: {
+            id: adminUser.id,
+            username: adminUser.username,
+          }
+        });
+      } catch (error) {
+        return done(error);
+      }
+    }
+  ));
+
   passport.serializeUser((user: Express.User, cb) => cb(null, user));
   passport.deserializeUser((user: Express.User, cb) => cb(null, user));
 
@@ -134,9 +163,19 @@ export async function setupAuth(app: Express) {
 }
 
 export const isAuthenticated: RequestHandler = async (req, res, next) => {
+  if (!req.isAuthenticated()) {
+    return res.status(401).json({ message: "Unauthorized" });
+  }
+
   const user = req.user as any;
 
-  if (!req.isAuthenticated() || !user.expires_at) {
+  // Check if this is an admin user (local auth)
+  if (user.adminUser) {
+    return next();
+  }
+
+  // Otherwise, check Replit Auth token expiration
+  if (!user.expires_at) {
     return res.status(401).json({ message: "Unauthorized" });
   }
 
