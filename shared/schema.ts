@@ -112,6 +112,7 @@ export const settings = pgTable("settings", {
   businessEmail: text("business_email"),
   businessPhone: text("business_phone"),
   businessAddress: text("business_address"),
+  businessHours: text("business_hours"),
 });
 
 export const insertSettingsSchema = createInsertSchema(settings).omit({
@@ -132,6 +133,11 @@ export const insertSettingsSchema = createInsertSchema(settings).omit({
   ]).optional(),
   businessAddress: z.union([
     z.string().max(200, "Address is too long"),
+    z.literal(""),
+    z.null(),
+  ]).optional(),
+  businessHours: z.union([
+    z.string().max(500, "Business hours text is too long"),
     z.literal(""),
     z.null(),
   ]).optional(),
