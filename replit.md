@@ -6,9 +6,10 @@ Southern Grace Photos is a professional photography portfolio website featuring 
 
 ## Recent Updates (October 29, 2025)
 
+- **Email Notifications**: Integrated nodemailer to send email notifications to business email (Lorettogirl101@yahoo.com) when customers submit booking requests. Emails include all customer details (name, email, phone, session type, preferred date, message) in both HTML and plain text formats. Requires GMAIL_USER and GMAIL_APP_PASSWORD environment variables to be configured with valid Gmail credentials.
+- **Social Media Links**: Added editable social media links (Facebook, Instagram, Twitter/X, Pinterest) in admin panel. Links display as icon buttons in footer and conditionally render - only showing icons for configured links. All fields support full URL validation.
 - **Business Hours Management**: Added editable business hours field in admin panel with multiline textarea support. Hours display on home page contact section and can be completely cleared if desired. All contact fields (email, phone, address, hours) now conditionally render - hiding when null or empty.
 - **Hero Image Positioning**: Added visual drag-and-drop editor for positioning and sizing hero background images. Admins can now drag to reposition images and use a slider to adjust zoom level (50%-200%). Real-time preview shows exactly how the hero section will appear to visitors.
-- **Contact Information Display**: Fixed issue where contact information (email, phone, address) was not updating on the home page when edited in admin panel. Contact section and footer now properly display business information from database settings.
 
 ## User Preferences
 
@@ -78,9 +79,11 @@ Preferred communication style: Simple, everyday language.
 - `users` table for Replit Auth users (email, firstName, lastName, profileImageUrl)
 - `admin_users` table for local username/password admin accounts (username, passwordHash)
 - `contact_submissions` table for customer inquiries
-- `settings` table for site configuration (packages, scheduling toggle, business contact info)
-  - Includes: businessEmail, businessPhone, businessAddress, businessHours fields
+- `settings` table for site configuration (packages, scheduling toggle, business contact info, social media links)
+  - Contact fields: businessEmail, businessPhone, businessAddress, businessHours
+  - Social media fields: facebookUrl, instagramUrl, twitterUrl, pinterestUrl
   - Contact fields are validated (email format, phone format, address/hours length)
+  - Social media URLs are validated as proper URLs
   - Null or empty values cause fields to hide from public display (conditional rendering)
 - `gallery_images` table for portfolio images with categories and ordering
 - `hero_images` table for homepage background images with active flag and background positioning
@@ -146,6 +149,7 @@ The application supports two independent authentication methods:
 - Neon Database (@neondatabase/serverless) - PostgreSQL hosting solution (active)
 - Replit Object Storage - Google Cloud Storage for image uploads (active)
 - Replit Auth - OpenID Connect authentication provider (active)
+- Gmail SMTP - Email notifications for booking requests via nodemailer (requires GMAIL_USER and GMAIL_APP_PASSWORD secrets)
 - Google Fonts - Typography assets (Playfair Display, Montserrat, Dancing Script)
 
 **UI Libraries:**
@@ -190,13 +194,21 @@ The application supports two independent authentication methods:
 - Package management (add, edit, delete packages)
 - Feature list editing per package
 - Scheduling enable/disable toggle
-- Business contact information management (email, phone, address)
+- Business contact information management (email, phone, address, hours)
+- Social media links management (Facebook, Instagram, Twitter/X, Pinterest)
 - Gallery image management (upload, categorize, delete, reorder)
 - Hero/background image management (upload, activate, delete, adjust position)
 - **Admin user management** (create, view, delete username/password accounts)
 - Settings and image data persistence via PostgreSQL
 - Image upload via drag-and-drop or file picker
 - Real-time image preview and management
+
+**Email Notifications:**
+- Automatic email notifications sent to business email when customers submit booking requests
+- Uses Gmail SMTP via nodemailer
+- Requires environment variables: GMAIL_USER (Gmail address), GMAIL_APP_PASSWORD (16-char app password)
+- Email includes customer name, email, phone, session type, preferred date, and message
+- Graceful degradation: contact submission succeeds even if email fails
 
 **Design Elements:**
 - Sticky navigation that transitions on scroll
