@@ -46,6 +46,23 @@ export const insertGalleryImageSchema = createInsertSchema(galleryImages).omit({
 export type InsertGalleryImage = z.infer<typeof insertGalleryImageSchema>;
 export type GalleryImage = typeof galleryImages.$inferSelect;
 
+// Hero/background images table for home page
+export const heroImages = pgTable("hero_images", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  url: text("url").notNull(),
+  alt: text("alt").notNull(),
+  isActive: boolean("is_active").notNull().default(false),
+  createdAt: timestamp("created_at").notNull().default(sql`now()`),
+});
+
+export const insertHeroImageSchema = createInsertSchema(heroImages).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertHeroImage = z.infer<typeof insertHeroImageSchema>;
+export type HeroImage = typeof heroImages.$inferSelect;
+
 export const contactSubmissions = pgTable("contact_submissions", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   name: text("name").notNull(),

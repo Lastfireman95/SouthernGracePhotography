@@ -2,6 +2,7 @@
 import { 
   users,
   galleryImages,
+  heroImages,
   contactSubmissions,
   settings,
   type User,
@@ -11,7 +12,9 @@ import {
   type Settings,
   type InsertSettings,
   type GalleryImage,
-  type InsertGalleryImage
+  type InsertGalleryImage,
+  type HeroImage,
+  type InsertHeroImage
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc } from "drizzle-orm";
@@ -36,6 +39,13 @@ export interface IStorage {
   getGalleryImage(id: string): Promise<GalleryImage | undefined>;
   updateGalleryImage(id: string, image: Partial<InsertGalleryImage>): Promise<GalleryImage>;
   deleteGalleryImage(id: string): Promise<void>;
+  
+  // Hero image operations
+  createHeroImage(image: InsertHeroImage): Promise<HeroImage>;
+  getAllHeroImages(): Promise<HeroImage[]>;
+  getActiveHeroImage(): Promise<HeroImage | undefined>;
+  setActiveHeroImage(id: string): Promise<HeroImage>;
+  deleteHeroImage(id: string): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -189,6 +199,50 @@ export class DatabaseStorage implements IStorage {
 
   async deleteGalleryImage(id: string): Promise<void> {
     await db.delete(galleryImages).where(eq(galleryImages.id, id));
+  }
+
+  // Hero image operations
+  async createHeroImage(insertImage: InsertHeroImage): Promise<HeroImage> {
+    const [image] = await db
+      .insert(heroImages)
+      .values(insertImage)
+      .returning();
+    return image;
+  }
+
+  async getAllHeroImages(): Promise<HeroImage[]> {
+    return await db
+      .select()
+      .from(heroImages)
+      .orderBy(desc(heroImages.createdAt));
+  }
+
+  async getActiveHeroImage(): Promise<HeroImage | undefined> {
+    const [image] = await db
+      .select()
+      .from(heroImages)
+      .where(eq(heroImages.isActive, true))
+      .limit(1);
+    return image;
+  }
+
+  async setActiveHeroImage(id: string): Promise<HeroImage> {
+    // First, deactivate all hero images
+    await db
+      .update(heroImages)
+      .set({ isActive: false });
+    
+    // Then activate the selected one
+    const [activated] = await db
+      .update(heroImages)
+      .set({ isActive: true })
+      .where(eq(heroImages.id, id))
+      .returning();
+    return activated;
+  }
+
+  async deleteHeroImage(id: string): Promise<void> {
+    await db.delete(heroImages).where(eq(heroImages.id, id));
   }
 }
 

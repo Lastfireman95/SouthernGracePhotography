@@ -56,53 +56,84 @@ Preferred communication style: Simple, everyday language.
 
 **Storage Layer:**
 - Abstract `IStorage` interface for data persistence
-- In-memory implementation (`MemStorage`) currently active
-- Designed for easy migration to database implementation
-- Default seeded data for packages and settings
+- Database implementation (`DatabaseStorage`) using PostgreSQL via Drizzle ORM
+- Persistent data storage across server restarts
+- Default seeded settings for packages on first load
 
 ### Data Storage Solutions
 
 **Current Implementation:**
-- In-memory storage using JavaScript Maps
-- Data does not persist across server restarts
-- Suitable for development and demonstration
+- PostgreSQL database (Neon-backed) for persistent data storage
+- Drizzle ORM for type-safe database queries
+- Connection pooling via @neondatabase/serverless
 
 **Database Schema (Drizzle ORM):**
-- Schema defined for PostgreSQL using Drizzle ORM
-- Two main tables: `contact_submissions` and `settings`
-- Contact submissions track inquiries with name, email, phone, session type, preferred date, and message
-- Settings store JSON-based package configurations and scheduling toggle
-- Database configuration ready but not actively connected (DATABASE_URL environment variable required)
+- `sessions` table for Replit Auth session storage
+- `users` table for authenticated users (email, name, profile image)
+- `contact_submissions` table for customer inquiries
+- `settings` table for site configuration (packages, scheduling toggle)
+- `gallery_images` table for portfolio images with categories and ordering
+- `hero_images` table for homepage background images with active flag
 
 **Migration Strategy:**
 - Drizzle Kit configured for schema migrations
-- Migration files output to `./migrations` directory
-- `db:push` script available for schema synchronization
+- `db:push` command synchronizes schema to database
+- No manual SQL migrations required
+
+**Object Storage:**
+- Replit Object Storage (Google Cloud Storage-backed) for image uploads
+- Public assets served from configured public directories
+- Protected assets with ACL policies for admin-uploaded content
+- ObjectStorageService handles presigned URLs and file management
 
 ### Authentication and Authorization
 
-**Current State:**
-- No authentication implemented
-- Admin panel accessible without login
-- All API endpoints are public
+**Current Implementation:**
+- Replit Auth (OpenID Connect) for secure authentication
+- Support for Google, GitHub, X, Apple, and email/password login
+- Session-based authentication with PostgreSQL session store
+- `isAuthenticated` middleware protects admin API routes
 
-**Design Considerations:**
-- Storage interface supports future auth integration
-- Contact submissions and settings updates should be protected
-- Session-based auth infrastructure present (connect-pg-simple for session storage)
+**Protected Routes:**
+- `GET /api/contacts` - View customer inquiries (admin only)
+- `PUT /api/settings` - Update packages and scheduling (admin only)
+- `POST/PATCH/DELETE /api/gallery-images/*` - Manage gallery (admin only)
+- `POST/PATCH/DELETE /api/hero-images/*` - Manage hero images (admin only)
+- `POST /api/objects/upload` - Get upload URLs (admin only)
+- `GET /objects/*` - Download protected uploaded files (admin only)
+
+**Public Routes:**
+- `GET /api/settings` - View packages and availability
+- `POST /api/contacts` - Submit contact form
+- `GET /api/gallery-images` - View gallery images
+- `GET /api/hero-images/active` - View active hero image
+
+**Session Management:**
+- 1-week session TTL with automatic refresh
+- Secure HTTP-only cookies
+- PostgreSQL-backed session storage for reliability
 
 ### External Dependencies
 
 **Third-Party Services:**
-- Neon Database (@neondatabase/serverless) - PostgreSQL hosting solution configured but not connected
+- Neon Database (@neondatabase/serverless) - PostgreSQL hosting solution (active)
+- Replit Object Storage - Google Cloud Storage for image uploads (active)
+- Replit Auth - OpenID Connect authentication provider (active)
 - Google Fonts - Typography assets (Playfair Display, Montserrat, Dancing Script)
 
 **UI Libraries:**
-- Radix UI - Accessible component primitives for dialogs, dropdowns, forms, navigation, etc.
+- Radix UI - Accessible component primitives for dialogs, dropdowns, forms, navigation, tabs, etc.
+- Uppy (@uppy/core, @uppy/react, @uppy/dashboard, @uppy/aws-s3) - File upload interface
 - Embla Carousel - Image carousel functionality
 - Lucide React - Icon library
 - class-variance-authority - Type-safe variant styling
 - Tailwind CSS & PostCSS - Styling infrastructure
+
+**Authentication & Storage:**
+- openid-client - OpenID Connect client for Replit Auth
+- passport & passport-local - Authentication middleware
+- @google-cloud/storage - Object storage client
+- memoizee - Caching for auth configuration
 
 **Form & Validation:**
 - React Hook Form - Form state management
@@ -123,11 +154,17 @@ Preferred communication style: Simple, everyday language.
 - Contact form with session type selection
 - Responsive navigation with mobile menu
 
-**Admin Features:**
+**Admin Features (Authentication Required):**
+- Secure login via Replit Auth (Google, GitHub, email, etc.)
+- Admin dashboard at `/admin` route
 - Package management (add, edit, delete packages)
 - Feature list editing per package
 - Scheduling enable/disable toggle
-- Settings persistence via API
+- Gallery image management (upload, categorize, delete)
+- Hero/background image management (upload, activate, delete)
+- Settings and image data persistence via PostgreSQL
+- Image upload via drag-and-drop or file picker
+- Real-time image preview and management
 
 **Design Elements:**
 - Sticky navigation that transitions on scroll
