@@ -4,17 +4,20 @@ import { ChevronDown } from "lucide-react";
 interface HeroProps {
   image: string;
   backgroundPosition?: string;
+  backgroundSize?: string;
   onContactClick: () => void;
 }
 
-export default function Hero({ image, backgroundPosition = 'center 65%', onContactClick }: HeroProps) {
+export default function Hero({ image, backgroundPosition = 'center 65%', backgroundSize = '100%', onContactClick }: HeroProps) {
   return (
     <section className="relative min-h-screen w-full flex items-center justify-center pt-20 md:pt-24">
       <div 
-        className="absolute inset-0 bg-cover"
+        className="absolute inset-0"
         style={{ 
           backgroundImage: `url(${image})`,
-          backgroundPosition
+          backgroundPosition,
+          backgroundSize,
+          backgroundRepeat: 'no-repeat'
         }}
       >
         <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/30 to-black/50" />
