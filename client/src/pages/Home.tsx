@@ -101,6 +101,7 @@ export default function Home() {
   const [packages, setPackages] = useState(initialPackages);
 
   const heroImage = heroImageData?.url || heroImageFallback;
+  const heroBackgroundPosition = heroImageData?.backgroundPosition || 'center 65%';
 
   if (settingsLoading || galleryLoading || heroLoading) {
     return (
@@ -118,7 +119,7 @@ export default function Home() {
       <Navigation onNavigate={handleNavigate} />
       
       <div ref={homeRef}>
-        <Hero image={heroImage} onContactClick={handleContactClick} />
+        <Hero image={heroImage} backgroundPosition={heroBackgroundPosition} onContactClick={handleContactClick} />
       </div>
       
       <div ref={galleryRef}>

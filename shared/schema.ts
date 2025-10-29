@@ -51,6 +51,7 @@ export const heroImages = pgTable("hero_images", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   url: text("url").notNull(),
   alt: text("alt").notNull(),
+  backgroundPosition: text("background_position").notNull().default("center 65%"),
   isActive: boolean("is_active").notNull().default(false),
   createdAt: timestamp("created_at").notNull().default(sql`now()`),
 });

@@ -16,19 +16,22 @@ export default function HeroImageManager() {
   const { toast } = useToast();
   const [uploadedURL, setUploadedURL] = useState("");
   const [alt, setAlt] = useState("");
+  const [backgroundPosition, setBackgroundPosition] = useState("center 65%");
 
   const { data: images = [], isLoading } = useQuery<HeroImage[]>({
     queryKey: ["/api/hero-images"],
   });
 
   const createImageMutation = useMutation({
-    mutationFn: async (data: { imageURL: string; alt: string; isActive?: boolean }) => {
+    mutationFn: async (data: { imageURL: string; alt: string; backgroundPosition?: string; isActive?: boolean }) => {
       return await apiRequest("POST", "/api/hero-images", data);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/hero-images"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/hero-images/active"] });
       setUploadedURL("");
       setAlt("");
+      setBackgroundPosition("center 65%");
       toast({
         title: "Success",
         description: "Hero image added successfully.",
@@ -115,6 +118,7 @@ export default function HeroImageManager() {
     createImageMutation.mutate({
       imageURL: uploadedURL,
       alt,
+      backgroundPosition,
       isActive: images.length === 0, // Auto-activate if it's the first image
     });
   };
@@ -162,6 +166,20 @@ export default function HeroImageManager() {
               placeholder="e.g., Senior portrait with rustic background"
               data-testid="input-hero-alt"
             />
+          </div>
+
+          <div>
+            <Label htmlFor="hero-bg-position">Background Position</Label>
+            <Input
+              id="hero-bg-position"
+              value={backgroundPosition}
+              onChange={(e) => setBackgroundPosition(e.target.value)}
+              placeholder="e.g., center 65%, center top, left center"
+              data-testid="input-hero-bg-position"
+            />
+            <p className="text-xs text-muted-foreground mt-1">
+              CSS background-position value (e.g., "center 65%" or "center top")
+            </p>
           </div>
 
           <Button

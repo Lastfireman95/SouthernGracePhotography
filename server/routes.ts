@@ -222,6 +222,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const image = await storage.createHeroImage({
         url: normalizedPath,
         alt: req.body.alt,
+        backgroundPosition: req.body.backgroundPosition || "center 65%",
         isActive: req.body.isActive ?? false,
       });
       res.json(image);
