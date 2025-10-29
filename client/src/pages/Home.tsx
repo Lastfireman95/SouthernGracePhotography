@@ -133,7 +133,11 @@ export default function Home() {
         <ContactForm schedulingEnabled={schedulingEnabled} />
       </div>
       
-      <Footer />
+      <Footer
+        businessEmail={settings?.businessEmail}
+        businessPhone={settings?.businessPhone}
+        businessAddress={settings?.businessAddress}
+      />
     </div>
   );
 }

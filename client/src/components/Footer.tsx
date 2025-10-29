@@ -1,7 +1,13 @@
 import { Facebook, Instagram, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-export default function Footer() {
+interface FooterProps {
+  businessEmail?: string | null;
+  businessPhone?: string | null;
+  businessAddress?: string | null;
+}
+
+export default function Footer({ businessEmail, businessPhone, businessAddress }: FooterProps) {
   const currentYear = new Date().getFullYear();
 
   return (
@@ -91,9 +97,16 @@ export default function Footer() {
           <div>
             <h4 className="font-semibold text-foreground mb-4">Contact Info</h4>
             <ul className="space-y-2 text-muted-foreground">
-              <li>info@southerngracephotos.com</li>
-              <li>(555) 123-4567</li>
-              <li>Serving the Greater Southern Region</li>
+              {businessEmail && <li data-testid="text-business-email">{businessEmail}</li>}
+              {businessPhone && <li data-testid="text-business-phone">{businessPhone}</li>}
+              {businessAddress && <li data-testid="text-business-address">{businessAddress}</li>}
+              {!businessEmail && !businessPhone && !businessAddress && (
+                <>
+                  <li>info@southerngracephotos.com</li>
+                  <li>(555) 123-4567</li>
+                  <li>Serving the Greater Southern Region</li>
+                </>
+              )}
             </ul>
           </div>
         </div>
