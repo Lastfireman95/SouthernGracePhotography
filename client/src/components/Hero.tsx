@@ -10,8 +10,11 @@ export default function Hero({ image, onContactClick }: HeroProps) {
   return (
     <section className="relative min-h-screen w-full flex items-center justify-center">
       <div 
-        className="absolute inset-0 bg-cover bg-center"
-        style={{ backgroundImage: `url(${image})` }}
+        className="absolute inset-0 bg-cover"
+        style={{ 
+          backgroundImage: `url(${image})`,
+          backgroundPosition: 'center 65%'
+        }}
       >
         <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/30 to-black/50" />
       </div>
