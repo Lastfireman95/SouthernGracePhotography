@@ -124,6 +124,7 @@ export default function Home() {
           image={heroImage} 
           backgroundPosition={heroBackgroundPosition}
           backgroundSize={heroBackgroundSize}
+          heroText={settings?.heroText}
           onContactClick={handleContactClick} 
         />
       </div>
@@ -139,6 +140,8 @@ export default function Home() {
       <div ref={contactRef}>
         <ContactForm 
           schedulingEnabled={schedulingEnabled}
+          contactText={settings?.contactText}
+          packages={packages}
           businessEmail={settings?.businessEmail ?? undefined}
           businessPhone={settings?.businessPhone ?? undefined}
           businessAddress={settings?.businessAddress ?? undefined}

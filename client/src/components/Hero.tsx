@@ -5,10 +5,11 @@ interface HeroProps {
   image: string;
   backgroundPosition?: string;
   backgroundSize?: string;
+  heroText?: string | null;
   onContactClick: () => void;
 }
 
-export default function Hero({ image, backgroundPosition = 'center 65%', backgroundSize = '100%', onContactClick }: HeroProps) {
+export default function Hero({ image, backgroundPosition = 'center 65%', backgroundSize = '100%', heroText, onContactClick }: HeroProps) {
   return (
     <section className="relative min-h-screen w-full flex items-center justify-center pt-20 md:pt-24">
       <div 
@@ -28,7 +29,7 @@ export default function Hero({ image, backgroundPosition = 'center 65%', backgro
           Southern Grace Photos
         </h1>
         <p className="font-serif text-xl md:text-3xl text-white/95 mb-8 italic">
-          Capturing life's most precious moments
+          {heroText || "Capturing life's most precious moments"}
         </p>
         <Button
           size="lg"

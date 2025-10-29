@@ -22,6 +22,9 @@ interface AdminPanelProps {
   onPackagesUpdate: (packages: Package[]) => void;
   schedulingEnabled: boolean;
   onSchedulingToggle: (enabled: boolean) => void;
+  heroText?: string | null;
+  welcomeText?: string | null;
+  contactText?: string | null;
   businessEmail?: string | null;
   businessPhone?: string | null;
   businessAddress?: string | null;
@@ -31,6 +34,9 @@ interface AdminPanelProps {
   twitterUrl?: string | null;
   pinterestUrl?: string | null;
   onContactInfoUpdate: (info: { 
+    heroText?: string | null;
+    welcomeText?: string | null;
+    contactText?: string | null;
     businessEmail?: string | null; 
     businessPhone?: string | null; 
     businessAddress?: string | null; 
@@ -47,6 +53,9 @@ export default function AdminPanel({
   onPackagesUpdate,
   schedulingEnabled,
   onSchedulingToggle,
+  heroText,
+  welcomeText,
+  contactText,
   businessEmail,
   businessPhone,
   businessAddress,
@@ -59,6 +68,9 @@ export default function AdminPanel({
 }: AdminPanelProps) {
   const [editedPackages, setEditedPackages] = useState<Package[]>(packages);
   const [editedSchedulingEnabled, setEditedSchedulingEnabled] = useState(schedulingEnabled);
+  const [editedHeroText, setEditedHeroText] = useState(heroText || '');
+  const [editedWelcomeText, setEditedWelcomeText] = useState(welcomeText || '');
+  const [editedContactText, setEditedContactText] = useState(contactText || '');
   const [editedBusinessEmail, setEditedBusinessEmail] = useState(businessEmail || '');
   const [editedBusinessPhone, setEditedBusinessPhone] = useState(businessPhone || '');
   const [editedBusinessAddress, setEditedBusinessAddress] = useState(businessAddress || '');
@@ -78,6 +90,9 @@ export default function AdminPanel({
   }, [schedulingEnabled]);
 
   useEffect(() => {
+    setEditedHeroText(heroText || '');
+    setEditedWelcomeText(welcomeText || '');
+    setEditedContactText(contactText || '');
     setEditedBusinessEmail(businessEmail || '');
     setEditedBusinessPhone(businessPhone || '');
     setEditedBusinessAddress(businessAddress || '');
@@ -86,7 +101,7 @@ export default function AdminPanel({
     setEditedInstagramUrl(instagramUrl || '');
     setEditedTwitterUrl(twitterUrl || '');
     setEditedPinterestUrl(pinterestUrl || '');
-  }, [businessEmail, businessPhone, businessAddress, businessHours, facebookUrl, instagramUrl, twitterUrl, pinterestUrl]);
+  }, [heroText, welcomeText, contactText, businessEmail, businessPhone, businessAddress, businessHours, facebookUrl, instagramUrl, twitterUrl, pinterestUrl]);
 
   const handlePackageChange = (index: number, field: keyof Package, value: any) => {
     const updated = [...editedPackages];
@@ -130,6 +145,9 @@ export default function AdminPanel({
     mutationFn: async (data: { 
       schedulingEnabled: boolean; 
       packages: any;
+      heroText?: string | null;
+      welcomeText?: string | null;
+      contactText?: string | null;
       businessEmail?: string | null;
       businessPhone?: string | null;
       businessAddress?: string | null;
@@ -146,6 +164,9 @@ export default function AdminPanel({
       onPackagesUpdate(data.packages);
       onSchedulingToggle(data.schedulingEnabled);
       onContactInfoUpdate({
+        heroText: data.heroText,
+        welcomeText: data.welcomeText,
+        contactText: data.contactText,
         businessEmail: data.businessEmail,
         businessPhone: data.businessPhone,
         businessAddress: data.businessAddress,
@@ -157,7 +178,7 @@ export default function AdminPanel({
       });
       toast({
         title: "Settings saved!",
-        description: "Your pricing, scheduling, and contact settings have been updated.",
+        description: "Your pricing, scheduling, and content have been updated.",
       });
     },
     onError: () => {
@@ -173,6 +194,9 @@ export default function AdminPanel({
     updateSettingsMutation.mutate({
       schedulingEnabled: editedSchedulingEnabled,
       packages: editedPackages,
+      heroText: editedHeroText.trim() || null,
+      welcomeText: editedWelcomeText.trim() || null,
+      contactText: editedContactText.trim() || null,
       businessEmail: editedBusinessEmail.trim() || null,
       businessPhone: editedBusinessPhone.trim() || null,
       businessAddress: editedBusinessAddress.trim() || null,
@@ -247,6 +271,57 @@ export default function AdminPanel({
                   />
                   <p className="text-sm text-muted-foreground">
                     Enter your business hours (one line per day or time period)
+                  </p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Page Content</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                <div className="space-y-2">
+                  <Label htmlFor="hero-text">Hero Section Text</Label>
+                  <Input
+                    id="hero-text"
+                    placeholder="Capturing life's most precious moments"
+                    value={editedHeroText}
+                    onChange={(e) => setEditedHeroText(e.target.value)}
+                    data-testid="input-hero-text"
+                  />
+                  <p className="text-sm text-muted-foreground">
+                    The tagline displayed on your homepage hero section
+                  </p>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="welcome-text">Welcome Section Text</Label>
+                  <Textarea
+                    id="welcome-text"
+                    placeholder="Welcome to Southern Grace Photos! We specialize in capturing your most precious moments with a timeless, elegant style..."
+                    value={editedWelcomeText}
+                    onChange={(e) => setEditedWelcomeText(e.target.value)}
+                    className="min-h-32 resize-none"
+                    data-testid="input-welcome-text"
+                  />
+                  <p className="text-sm text-muted-foreground">
+                    Introduce your business and photography style (appears after gallery)
+                  </p>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="contact-text">Contact Section Description</Label>
+                  <Textarea
+                    id="contact-text"
+                    placeholder="Ready to capture your special moments? Let's start planning your session"
+                    value={editedContactText}
+                    onChange={(e) => setEditedContactText(e.target.value)}
+                    className="min-h-24 resize-none"
+                    data-testid="input-contact-text"
+                  />
+                  <p className="text-sm text-muted-foreground">
+                    The description shown above your contact form
                   </p>
                 </div>
               </div>

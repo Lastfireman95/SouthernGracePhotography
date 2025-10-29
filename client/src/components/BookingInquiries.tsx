@@ -62,8 +62,8 @@ export default function BookingInquiries() {
                         {inquiry.name}
                       </div>
                     </CardTitle>
-                    <Badge variant="secondary" data-testid={`badge-session-type-${inquiry.id}`}>
-                      {inquiry.sessionType}
+                    <Badge variant="secondary" data-testid={`badge-package-${inquiry.id}`}>
+                      {inquiry.selectedPackage}
                     </Badge>
                   </div>
                   <div className="text-sm text-muted-foreground" data-testid={`text-date-${inquiry.id}`}>

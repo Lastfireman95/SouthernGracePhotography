@@ -28,8 +28,17 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 type ContactFormData = InsertContact;
 
+interface Package {
+  name: string;
+  price: string;
+  features: string[];
+  featured?: boolean;
+}
+
 interface ContactFormProps {
   schedulingEnabled?: boolean;
+  contactText?: string | null;
+  packages?: Package[];
   businessEmail?: string;
   businessPhone?: string;
   businessAddress?: string;
@@ -38,6 +47,8 @@ interface ContactFormProps {
 
 export default function ContactForm({ 
   schedulingEnabled = true,
+  contactText,
+  packages = [],
   businessEmail,
   businessPhone,
   businessAddress,
@@ -51,7 +62,7 @@ export default function ContactForm({
       name: "",
       email: "",
       phone: "",
-      sessionType: "",
+      selectedPackage: "",
       preferredDate: "",
       message: "",
     },
@@ -89,7 +100,7 @@ export default function ContactForm({
             Get In Touch
           </h2>
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-            Ready to capture your special moments? Let's start planning your session
+            {contactText || "Ready to capture your special moments? Let's start planning your session"}
           </p>
         </div>
 
@@ -154,23 +165,26 @@ export default function ContactForm({
 
                   <FormField
                     control={form.control}
-                    name="sessionType"
+                    name="selectedPackage"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Session Type *</FormLabel>
+                        <FormLabel>Package *</FormLabel>
                         <Select onValueChange={field.onChange} defaultValue={field.value}>
                           <FormControl>
-                            <SelectTrigger data-testid="select-session-type">
-                              <SelectValue placeholder="Select session type" />
+                            <SelectTrigger data-testid="select-package">
+                              <SelectValue placeholder="Select a package" />
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
-                            <SelectItem value="wedding">Wedding</SelectItem>
-                            <SelectItem value="family">Family</SelectItem>
-                            <SelectItem value="senior">Senior</SelectItem>
-                            <SelectItem value="newborn">Newborn</SelectItem>
-                            <SelectItem value="engagement">Engagement</SelectItem>
-                            <SelectItem value="other">Other</SelectItem>
+                            {packages.length > 0 ? (
+                              packages.map((pkg) => (
+                                <SelectItem key={pkg.name} value={pkg.name}>
+                                  {pkg.name} - ${pkg.price}
+                                </SelectItem>
+                              ))
+                            ) : (
+                              <SelectItem value="general">General Inquiry</SelectItem>
+                            )}
                           </SelectContent>
                         </Select>
                         <FormMessage />

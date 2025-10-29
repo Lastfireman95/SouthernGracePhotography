@@ -97,6 +97,9 @@ export default function Admin() {
                 onSchedulingToggle={() => {
                   queryClient.invalidateQueries({ queryKey: ["/api/settings"] });
                 }}
+                heroText={settings.heroText}
+                welcomeText={settings.welcomeText}
+                contactText={settings.contactText}
                 businessEmail={settings.businessEmail}
                 businessPhone={settings.businessPhone}
                 businessAddress={settings.businessAddress}
