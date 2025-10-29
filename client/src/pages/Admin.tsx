@@ -1,10 +1,10 @@
 // Reference: blueprint:javascript_log_in_with_replit
 import { useEffect } from "react";
 import { useAuth } from "@/hooks/useAuth";
-import { useToast } from "@/hooks/use-toast";
 import AdminPanel from "@/components/AdminPanel";
 import GalleryImageManager from "@/components/GalleryImageManager";
 import HeroImageManager from "@/components/HeroImageManager";
+import AdminUsersManager from "@/components/AdminUsersManager";
 import { useQuery } from "@tanstack/react-query";
 import { queryClient } from "@/lib/queryClient";
 import { Settings } from "@shared/schema";
@@ -13,23 +13,15 @@ import { Button } from "@/components/ui/button";
 import { LogOut } from "lucide-react";
 
 export default function Admin() {
-  const { toast } = useToast();
   const { isAuthenticated, isLoading } = useAuth();
 
-  // Redirect to home if not authenticated (Reference: blueprint:javascript_log_in_with_replit)
+  // Redirect to login if not authenticated
   useEffect(() => {
     if (!isLoading && !isAuthenticated) {
-      toast({
-        title: "Unauthorized",
-        description: "You are logged out. Logging in again...",
-        variant: "destructive",
-      });
-      setTimeout(() => {
-        window.location.href = "/api/login";
-      }, 500);
+      window.location.href = "/admin/login";
       return;
     }
-  }, [isAuthenticated, isLoading, toast]);
+  }, [isAuthenticated, isLoading]);
 
   const { data: settings, isLoading: settingsLoading } = useQuery<Settings>({
     queryKey: ["/api/settings"],
@@ -61,7 +53,12 @@ export default function Admin() {
           </div>
           <Button
             variant="outline"
-            onClick={() => window.location.href = "/api/logout"}
+            onClick={() => {
+              // Try local logout first, fallback to Replit logout
+              fetch('/api/admin/logout', { method: 'POST' })
+                .then(() => window.location.href = '/api/logout')
+                .catch(() => window.location.href = '/api/logout');
+            }}
             data-testid="button-logout"
           >
             <LogOut className="w-4 h-4 mr-2" />
@@ -70,7 +67,7 @@ export default function Admin() {
         </div>
 
         <Tabs defaultValue="packages" className="w-full">
-          <TabsList className="grid w-full grid-cols-3">
+          <TabsList className="grid w-full grid-cols-4">
             <TabsTrigger value="packages" data-testid="tab-packages">
               Packages & Settings
             </TabsTrigger>
@@ -79,6 +76,9 @@ export default function Admin() {
             </TabsTrigger>
             <TabsTrigger value="hero" data-testid="tab-hero">
               Hero Images
+            </TabsTrigger>
+            <TabsTrigger value="users" data-testid="tab-users">
+              Admin Users
             </TabsTrigger>
           </TabsList>
 
@@ -109,6 +109,10 @@ export default function Admin() {
 
           <TabsContent value="hero">
             <HeroImageManager />
+          </TabsContent>
+
+          <TabsContent value="users">
+            <AdminUsersManager />
           </TabsContent>
         </Tabs>
       </div>
