@@ -71,7 +71,10 @@ Preferred communication style: Simple, everyday language.
 - `sessions` table for Replit Auth session storage
 - `users` table for authenticated users (email, name, profile image)
 - `contact_submissions` table for customer inquiries
-- `settings` table for site configuration (packages, scheduling toggle)
+- `settings` table for site configuration (packages, scheduling toggle, business contact info)
+  - Includes: businessEmail, businessPhone, businessAddress fields
+  - Contact fields are validated (email format, phone format, address length)
+  - Null values are normalized to empty strings for consistent display
 - `gallery_images` table for portfolio images with categories and ordering
 - `hero_images` table for homepage background images with active flag
 
@@ -156,10 +159,11 @@ Preferred communication style: Simple, everyday language.
 
 **Admin Features (Authentication Required):**
 - Secure login via Replit Auth (Google, GitHub, email, etc.)
-- Admin dashboard at `/admin` route
+- Admin dashboard at `/admin` route (redirects here after successful login)
 - Package management (add, edit, delete packages)
 - Feature list editing per package
 - Scheduling enable/disable toggle
+- Business contact information management (email, phone, address)
 - Gallery image management (upload, categorize, delete)
 - Hero/background image management (upload, activate, delete)
 - Settings and image data persistence via PostgreSQL
