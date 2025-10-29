@@ -139,10 +139,10 @@ export default function AdminPanel({
     updateSettingsMutation.mutate({
       schedulingEnabled: editedSchedulingEnabled,
       packages: editedPackages,
-      businessEmail: editedBusinessEmail || null,
-      businessPhone: editedBusinessPhone || null,
-      businessAddress: editedBusinessAddress || null,
-      businessHours: editedBusinessHours || null,
+      businessEmail: editedBusinessEmail || undefined,
+      businessPhone: editedBusinessPhone || undefined,
+      businessAddress: editedBusinessAddress || undefined,
+      businessHours: editedBusinessHours || undefined,
     });
   };
 

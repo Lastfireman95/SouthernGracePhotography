@@ -142,6 +142,7 @@ export default function Home() {
           businessEmail={settings?.businessEmail || undefined}
           businessPhone={settings?.businessPhone || undefined}
           businessAddress={settings?.businessAddress || undefined}
+          businessHours={settings?.businessHours || undefined}
         />
       </div>
       

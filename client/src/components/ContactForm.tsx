@@ -33,13 +33,15 @@ interface ContactFormProps {
   businessEmail?: string;
   businessPhone?: string;
   businessAddress?: string;
+  businessHours?: string;
 }
 
 export default function ContactForm({ 
   schedulingEnabled = true,
   businessEmail = "info@southerngracephotos.com",
   businessPhone = "(555) 123-4567",
-  businessAddress = "Serving the Greater Southern Region"
+  businessAddress = "Serving the Greater Southern Region",
+  businessHours = "Mon-Fri: 9am - 6pm\nSat: By appointment"
 }: ContactFormProps) {
   const { toast } = useToast();
 
@@ -265,8 +267,11 @@ export default function ContactForm({
               </div>
               <div>
                 <h3 className="font-semibold text-foreground mb-1">Business Hours</h3>
-                <p className="text-muted-foreground">Mon-Fri: 9am - 6pm</p>
-                <p className="text-muted-foreground">Sat: By appointment</p>
+                {businessHours.split('\n').map((line, index) => (
+                  <p key={index} className="text-muted-foreground" data-testid={`text-business-hours-${index}`}>
+                    {line}
+                  </p>
+                ))}
               </div>
             </div>
           </div>
