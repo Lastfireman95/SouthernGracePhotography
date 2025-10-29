@@ -93,6 +93,12 @@ export default function Admin() {
                 onSchedulingToggle={() => {
                   queryClient.invalidateQueries({ queryKey: ["/api/settings"] });
                 }}
+                businessEmail={settings.businessEmail}
+                businessPhone={settings.businessPhone}
+                businessAddress={settings.businessAddress}
+                onContactInfoUpdate={() => {
+                  queryClient.invalidateQueries({ queryKey: ["/api/settings"] });
+                }}
               />
             )}
           </TabsContent>

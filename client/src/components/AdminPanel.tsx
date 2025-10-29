@@ -21,16 +21,27 @@ interface AdminPanelProps {
   onPackagesUpdate: (packages: Package[]) => void;
   schedulingEnabled: boolean;
   onSchedulingToggle: (enabled: boolean) => void;
+  businessEmail?: string | null;
+  businessPhone?: string | null;
+  businessAddress?: string | null;
+  onContactInfoUpdate: (info: { businessEmail?: string | null; businessPhone?: string | null; businessAddress?: string | null; }) => void;
 }
 
 export default function AdminPanel({ 
   packages, 
   onPackagesUpdate,
   schedulingEnabled,
-  onSchedulingToggle 
+  onSchedulingToggle,
+  businessEmail,
+  businessPhone,
+  businessAddress,
+  onContactInfoUpdate
 }: AdminPanelProps) {
   const [editedPackages, setEditedPackages] = useState<Package[]>(packages);
   const [editedSchedulingEnabled, setEditedSchedulingEnabled] = useState(schedulingEnabled);
+  const [editedBusinessEmail, setEditedBusinessEmail] = useState(businessEmail || '');
+  const [editedBusinessPhone, setEditedBusinessPhone] = useState(businessPhone || '');
+  const [editedBusinessAddress, setEditedBusinessAddress] = useState(businessAddress || '');
   const { toast } = useToast();
 
   useEffect(() => {
@@ -40,6 +51,12 @@ export default function AdminPanel({
   useEffect(() => {
     setEditedSchedulingEnabled(schedulingEnabled);
   }, [schedulingEnabled]);
+
+  useEffect(() => {
+    setEditedBusinessEmail(businessEmail || '');
+    setEditedBusinessPhone(businessPhone || '');
+    setEditedBusinessAddress(businessAddress || '');
+  }, [businessEmail, businessPhone, businessAddress]);
 
   const handlePackageChange = (index: number, field: keyof Package, value: any) => {
     const updated = [...editedPackages];
@@ -80,16 +97,27 @@ export default function AdminPanel({
   };
 
   const updateSettingsMutation = useMutation({
-    mutationFn: async (data: { schedulingEnabled: boolean; packages: any }) => {
+    mutationFn: async (data: { 
+      schedulingEnabled: boolean; 
+      packages: any;
+      businessEmail?: string;
+      businessPhone?: string;
+      businessAddress?: string;
+    }) => {
       const res = await apiRequest("PUT", "/api/settings", data);
       return await res.json();
     },
     onSuccess: (data) => {
       onPackagesUpdate(data.packages);
       onSchedulingToggle(data.schedulingEnabled);
+      onContactInfoUpdate({
+        businessEmail: data.businessEmail,
+        businessPhone: data.businessPhone,
+        businessAddress: data.businessAddress,
+      });
       toast({
         title: "Settings saved!",
-        description: "Your pricing and scheduling settings have been updated.",
+        description: "Your pricing, scheduling, and contact settings have been updated.",
       });
     },
     onError: () => {
@@ -105,6 +133,9 @@ export default function AdminPanel({
     updateSettingsMutation.mutate({
       schedulingEnabled: editedSchedulingEnabled,
       packages: editedPackages,
+      businessEmail: editedBusinessEmail || null,
+      businessPhone: editedBusinessPhone || null,
+      businessAddress: editedBusinessAddress || null,
     });
   };
 
@@ -121,6 +152,48 @@ export default function AdminPanel({
         </div>
 
         <div className="space-y-8">
+          <Card>
+            <CardHeader>
+              <CardTitle>Contact Information</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                <div className="space-y-2">
+                  <Label htmlFor="business-email">Business Email</Label>
+                  <Input
+                    id="business-email"
+                    type="email"
+                    placeholder="contact@southerngrace.com"
+                    value={editedBusinessEmail}
+                    onChange={(e) => setEditedBusinessEmail(e.target.value)}
+                    data-testid="input-business-email"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="business-phone">Business Phone</Label>
+                  <Input
+                    id="business-phone"
+                    type="tel"
+                    placeholder="(555) 123-4567"
+                    value={editedBusinessPhone}
+                    onChange={(e) => setEditedBusinessPhone(e.target.value)}
+                    data-testid="input-business-phone"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="business-address">Business Address</Label>
+                  <Input
+                    id="business-address"
+                    placeholder="123 Main Street, City, State 12345"
+                    value={editedBusinessAddress}
+                    onChange={(e) => setEditedBusinessAddress(e.target.value)}
+                    data-testid="input-business-address"
+                  />
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center justify-between">
