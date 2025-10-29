@@ -153,6 +153,7 @@ export default function Footer({
 
         <div className="border-t border-border mt-8 pt-8 text-center text-sm text-muted-foreground">
           <p>&copy; {currentYear} Southern Grace Photos. All rights reserved.</p>
+          <p className="mt-2" data-testid="text-signature">Page built by Kendal Purcell</p>
         </div>
       </div>
     </footer>
