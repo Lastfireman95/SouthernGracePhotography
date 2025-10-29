@@ -73,6 +73,7 @@ export const heroImages = pgTable("hero_images", {
   url: text("url").notNull(),
   alt: text("alt").notNull(),
   backgroundPosition: text("background_position").notNull().default("center 65%"),
+  backgroundSize: text("background_size").notNull().default("100%"),
   isActive: boolean("is_active").notNull().default(false),
   createdAt: timestamp("created_at").notNull().default(sql`now()`),
 });
