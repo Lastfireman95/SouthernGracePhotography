@@ -1,7 +1,9 @@
-import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
+import { useMutation } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
+import { insertContactSchema } from "@shared/schema";
+import type { InsertContact } from "@shared/schema";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -24,27 +26,17 @@ import { useToast } from "@/hooks/use-toast";
 import { Mail, Phone, MapPin, Clock, AlertCircle } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
-const contactSchema = z.object({
-  name: z.string().min(2, "Name must be at least 2 characters"),
-  email: z.string().email("Please enter a valid email"),
-  phone: z.string().min(10, "Please enter a valid phone number"),
-  sessionType: z.string().min(1, "Please select a session type"),
-  preferredDate: z.string().optional(),
-  message: z.string().min(10, "Message must be at least 10 characters"),
-});
-
-type ContactFormData = z.infer<typeof contactSchema>;
+type ContactFormData = InsertContact;
 
 interface ContactFormProps {
   schedulingEnabled?: boolean;
 }
 
 export default function ContactForm({ schedulingEnabled = true }: ContactFormProps) {
-  const [isSubmitting, setIsSubmitting] = useState(false);
   const { toast } = useToast();
 
   const form = useForm<ContactFormData>({
-    resolver: zodResolver(contactSchema),
+    resolver: zodResolver(insertContactSchema),
     defaultValues: {
       name: "",
       email: "",
@@ -55,19 +47,28 @@ export default function ContactForm({ schedulingEnabled = true }: ContactFormPro
     },
   });
 
+  const createContactMutation = useMutation({
+    mutationFn: async (data: InsertContact) => {
+      return await apiRequest("POST", "/api/contacts", data);
+    },
+    onSuccess: () => {
+      toast({
+        title: "Message sent!",
+        description: "Thank you for contacting us. We'll get back to you soon!",
+      });
+      form.reset();
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to send message. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
   const onSubmit = async (data: ContactFormData) => {
-    setIsSubmitting(true);
-    console.log('Form submitted:', data);
-    
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    
-    toast({
-      title: "Message sent!",
-      description: "Thank you for contacting us. We'll get back to you soon!",
-    });
-    
-    form.reset();
-    setIsSubmitting(false);
+    createContactMutation.mutate(data);
   };
 
   return (
@@ -175,7 +176,12 @@ export default function ContactForm({ schedulingEnabled = true }: ContactFormPro
                     <FormItem>
                       <FormLabel>Preferred Date</FormLabel>
                       <FormControl>
-                        <Input type="date" {...field} data-testid="input-date" />
+                        <Input 
+                          type="date" 
+                          {...field} 
+                          value={field.value ?? ""}
+                          data-testid="input-date" 
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -205,10 +211,10 @@ export default function ContactForm({ schedulingEnabled = true }: ContactFormPro
                   type="submit"
                   size="lg"
                   className="w-full md:w-auto rounded-full px-8"
-                  disabled={isSubmitting || !schedulingEnabled}
+                  disabled={createContactMutation.isPending || !schedulingEnabled}
                   data-testid="button-submit"
                 >
-                  {isSubmitting ? "Sending..." : schedulingEnabled ? "Send Message" : "Booking Disabled"}
+                  {createContactMutation.isPending ? "Sending..." : schedulingEnabled ? "Send Message" : "Booking Disabled"}
                 </Button>
               </form>
             </Form>

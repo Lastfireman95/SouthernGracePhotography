@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useMutation } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
@@ -29,7 +30,16 @@ export default function AdminPanel({
   onSchedulingToggle 
 }: AdminPanelProps) {
   const [editedPackages, setEditedPackages] = useState<Package[]>(packages);
+  const [editedSchedulingEnabled, setEditedSchedulingEnabled] = useState(schedulingEnabled);
   const { toast } = useToast();
+
+  useEffect(() => {
+    setEditedPackages(packages);
+  }, [packages]);
+
+  useEffect(() => {
+    setEditedSchedulingEnabled(schedulingEnabled);
+  }, [schedulingEnabled]);
 
   const handlePackageChange = (index: number, field: keyof Package, value: any) => {
     const updated = [...editedPackages];
@@ -69,11 +79,32 @@ export default function AdminPanel({
     setEditedPackages(updated);
   };
 
+  const updateSettingsMutation = useMutation({
+    mutationFn: async (data: { schedulingEnabled: boolean; packages: any }) => {
+      const res = await apiRequest("PUT", "/api/settings", data);
+      return await res.json();
+    },
+    onSuccess: (data) => {
+      onPackagesUpdate(data.packages);
+      onSchedulingToggle(data.schedulingEnabled);
+      toast({
+        title: "Settings saved!",
+        description: "Your pricing and scheduling settings have been updated.",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to save settings. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
   const handleSave = () => {
-    onPackagesUpdate(editedPackages);
-    toast({
-      title: "Settings saved!",
-      description: "Your pricing and scheduling settings have been updated.",
+    updateSettingsMutation.mutate({
+      schedulingEnabled: editedSchedulingEnabled,
+      packages: editedPackages,
     });
   };
 
@@ -108,8 +139,8 @@ export default function AdminPanel({
                 </div>
                 <Switch
                   id="scheduling-toggle"
-                  checked={schedulingEnabled}
-                  onCheckedChange={onSchedulingToggle}
+                  checked={editedSchedulingEnabled}
+                  onCheckedChange={setEditedSchedulingEnabled}
                   data-testid="switch-scheduling"
                 />
               </div>
@@ -211,9 +242,10 @@ export default function AdminPanel({
               onClick={handleSave}
               data-testid="button-save-settings"
               className="rounded-full"
+              disabled={updateSettingsMutation.isPending}
             >
               <Save className="h-4 w-4 mr-2" />
-              Save All Changes
+              {updateSettingsMutation.isPending ? "Saving..." : "Save All Changes"}
             </Button>
           </div>
         </div>

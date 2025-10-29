@@ -1,4 +1,6 @@
-import { useRef, useState } from "react";
+import { useRef, useState, useEffect } from "react";
+import { useQuery } from "@tanstack/react-query";
+import type { Settings } from "@shared/schema";
 import Navigation from "@/components/Navigation";
 import Hero from "@/components/Hero";
 import Gallery from "@/components/Gallery";
@@ -19,7 +21,20 @@ export default function Home() {
   const homeRef = useRef<HTMLDivElement>(null);
   const adminRef = useRef<HTMLDivElement>(null);
 
+  const { data: settings, isLoading } = useQuery<Settings>({
+    queryKey: ["/api/settings"],
+  });
+
   const [schedulingEnabled, setSchedulingEnabled] = useState(true);
+
+  useEffect(() => {
+    if (settings) {
+      setSchedulingEnabled(settings.schedulingEnabled);
+      if (Array.isArray(settings.packages)) {
+        setPackages(settings.packages);
+      }
+    }
+  }, [settings]);
 
   const handleNavigate = (section: string) => {
     const refs = {
@@ -90,6 +105,17 @@ export default function Home() {
   ];
 
   const [packages, setPackages] = useState(initialPackages);
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-center">
+          <div className="inline-block animate-spin rounded-full h-12 w-12 border-4 border-primary border-t-transparent"></div>
+          <p className="mt-4 text-muted-foreground">Loading...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen">
