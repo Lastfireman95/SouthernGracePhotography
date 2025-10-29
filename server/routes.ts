@@ -327,12 +327,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
         url: normalizedPath,
         alt: req.body.alt,
         backgroundPosition: req.body.backgroundPosition || "center 65%",
+        backgroundSize: req.body.backgroundSize || "100%",
         isActive: req.body.isActive ?? false,
       });
       res.json(image);
     } catch (error) {
       console.error("Error creating hero image:", error);
       res.status(500).json({ error: "Failed to create hero image" });
+    }
+  });
+
+  app.patch("/api/hero-images/:id", isAuthenticated, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const image = await storage.updateHeroImage(id, {
+        backgroundPosition: req.body.backgroundPosition,
+        backgroundSize: req.body.backgroundSize,
+      });
+      res.json(image);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to update hero image" });
     }
   });
 

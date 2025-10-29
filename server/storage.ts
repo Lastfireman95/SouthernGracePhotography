@@ -51,6 +51,7 @@ export interface IStorage {
   
   // Hero image operations
   createHeroImage(image: InsertHeroImage): Promise<HeroImage>;
+  updateHeroImage(id: string, updates: { backgroundPosition?: string; backgroundSize?: string }): Promise<HeroImage>;
   getAllHeroImages(): Promise<HeroImage[]>;
   getActiveHeroImage(): Promise<HeroImage | undefined>;
   setActiveHeroImage(id: string): Promise<HeroImage>;
@@ -256,6 +257,15 @@ export class DatabaseStorage implements IStorage {
       .values(insertImage)
       .returning();
     return image;
+  }
+
+  async updateHeroImage(id: string, updates: { backgroundPosition?: string; backgroundSize?: string }): Promise<HeroImage> {
+    const [updated] = await db
+      .update(heroImages)
+      .set(updates)
+      .where(eq(heroImages.id, id))
+      .returning();
+    return updated;
   }
 
   async getAllHeroImages(): Promise<HeroImage[]> {
