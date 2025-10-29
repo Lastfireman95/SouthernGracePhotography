@@ -97,6 +97,10 @@ export default function Admin() {
                 businessPhone={settings.businessPhone}
                 businessAddress={settings.businessAddress}
                 businessHours={settings.businessHours}
+                facebookUrl={settings.facebookUrl}
+                instagramUrl={settings.instagramUrl}
+                twitterUrl={settings.twitterUrl}
+                pinterestUrl={settings.pinterestUrl}
                 onContactInfoUpdate={() => {
                   queryClient.invalidateQueries({ queryKey: ["/api/settings"] });
                 }}

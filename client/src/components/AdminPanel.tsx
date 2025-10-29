@@ -26,7 +26,20 @@ interface AdminPanelProps {
   businessPhone?: string | null;
   businessAddress?: string | null;
   businessHours?: string | null;
-  onContactInfoUpdate: (info: { businessEmail?: string | null; businessPhone?: string | null; businessAddress?: string | null; businessHours?: string | null; }) => void;
+  facebookUrl?: string | null;
+  instagramUrl?: string | null;
+  twitterUrl?: string | null;
+  pinterestUrl?: string | null;
+  onContactInfoUpdate: (info: { 
+    businessEmail?: string | null; 
+    businessPhone?: string | null; 
+    businessAddress?: string | null; 
+    businessHours?: string | null;
+    facebookUrl?: string | null;
+    instagramUrl?: string | null;
+    twitterUrl?: string | null;
+    pinterestUrl?: string | null;
+  }) => void;
 }
 
 export default function AdminPanel({ 
@@ -38,6 +51,10 @@ export default function AdminPanel({
   businessPhone,
   businessAddress,
   businessHours,
+  facebookUrl,
+  instagramUrl,
+  twitterUrl,
+  pinterestUrl,
   onContactInfoUpdate
 }: AdminPanelProps) {
   const [editedPackages, setEditedPackages] = useState<Package[]>(packages);
@@ -46,6 +63,10 @@ export default function AdminPanel({
   const [editedBusinessPhone, setEditedBusinessPhone] = useState(businessPhone || '');
   const [editedBusinessAddress, setEditedBusinessAddress] = useState(businessAddress || '');
   const [editedBusinessHours, setEditedBusinessHours] = useState(businessHours || '');
+  const [editedFacebookUrl, setEditedFacebookUrl] = useState(facebookUrl || '');
+  const [editedInstagramUrl, setEditedInstagramUrl] = useState(instagramUrl || '');
+  const [editedTwitterUrl, setEditedTwitterUrl] = useState(twitterUrl || '');
+  const [editedPinterestUrl, setEditedPinterestUrl] = useState(pinterestUrl || '');
   const { toast } = useToast();
 
   useEffect(() => {
@@ -61,7 +82,11 @@ export default function AdminPanel({
     setEditedBusinessPhone(businessPhone || '');
     setEditedBusinessAddress(businessAddress || '');
     setEditedBusinessHours(businessHours || '');
-  }, [businessEmail, businessPhone, businessAddress, businessHours]);
+    setEditedFacebookUrl(facebookUrl || '');
+    setEditedInstagramUrl(instagramUrl || '');
+    setEditedTwitterUrl(twitterUrl || '');
+    setEditedPinterestUrl(pinterestUrl || '');
+  }, [businessEmail, businessPhone, businessAddress, businessHours, facebookUrl, instagramUrl, twitterUrl, pinterestUrl]);
 
   const handlePackageChange = (index: number, field: keyof Package, value: any) => {
     const updated = [...editedPackages];
@@ -109,6 +134,10 @@ export default function AdminPanel({
       businessPhone?: string | null;
       businessAddress?: string | null;
       businessHours?: string | null;
+      facebookUrl?: string | null;
+      instagramUrl?: string | null;
+      twitterUrl?: string | null;
+      pinterestUrl?: string | null;
     }) => {
       const res = await apiRequest("PUT", "/api/settings", data);
       return await res.json();
@@ -121,6 +150,10 @@ export default function AdminPanel({
         businessPhone: data.businessPhone,
         businessAddress: data.businessAddress,
         businessHours: data.businessHours,
+        facebookUrl: data.facebookUrl,
+        instagramUrl: data.instagramUrl,
+        twitterUrl: data.twitterUrl,
+        pinterestUrl: data.pinterestUrl,
       });
       toast({
         title: "Settings saved!",
@@ -144,6 +177,10 @@ export default function AdminPanel({
       businessPhone: editedBusinessPhone.trim() || null,
       businessAddress: editedBusinessAddress.trim() || null,
       businessHours: editedBusinessHours.trim() || null,
+      facebookUrl: editedFacebookUrl.trim() || null,
+      instagramUrl: editedInstagramUrl.trim() || null,
+      twitterUrl: editedTwitterUrl.trim() || null,
+      pinterestUrl: editedPinterestUrl.trim() || null,
     });
   };
 
@@ -212,6 +249,63 @@ export default function AdminPanel({
                     Enter your business hours (one line per day or time period)
                   </p>
                 </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Social Media Links</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                <div className="space-y-2">
+                  <Label htmlFor="facebook-url">Facebook URL</Label>
+                  <Input
+                    id="facebook-url"
+                    type="url"
+                    placeholder="https://facebook.com/yourbusiness"
+                    value={editedFacebookUrl}
+                    onChange={(e) => setEditedFacebookUrl(e.target.value)}
+                    data-testid="input-facebook-url"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="instagram-url">Instagram URL</Label>
+                  <Input
+                    id="instagram-url"
+                    type="url"
+                    placeholder="https://instagram.com/yourbusiness"
+                    value={editedInstagramUrl}
+                    onChange={(e) => setEditedInstagramUrl(e.target.value)}
+                    data-testid="input-instagram-url"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="twitter-url">Twitter/X URL</Label>
+                  <Input
+                    id="twitter-url"
+                    type="url"
+                    placeholder="https://twitter.com/yourbusiness"
+                    value={editedTwitterUrl}
+                    onChange={(e) => setEditedTwitterUrl(e.target.value)}
+                    data-testid="input-twitter-url"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="pinterest-url">Pinterest URL</Label>
+                  <Input
+                    id="pinterest-url"
+                    type="url"
+                    placeholder="https://pinterest.com/yourbusiness"
+                    value={editedPinterestUrl}
+                    onChange={(e) => setEditedPinterestUrl(e.target.value)}
+                    data-testid="input-pinterest-url"
+                  />
+                </div>
+                <p className="text-sm text-muted-foreground">
+                  Leave blank to hide social media icons from your website
+                </p>
               </div>
             </CardContent>
           </Card>
