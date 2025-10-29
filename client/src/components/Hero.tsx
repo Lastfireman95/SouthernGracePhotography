@@ -8,7 +8,7 @@ interface HeroProps {
 
 export default function Hero({ image, onContactClick }: HeroProps) {
   return (
-    <section className="relative min-h-screen w-full flex items-center justify-center">
+    <section className="relative min-h-screen w-full flex items-center justify-center pt-20 md:pt-24">
       <div 
         className="absolute inset-0 bg-cover"
         style={{ 
