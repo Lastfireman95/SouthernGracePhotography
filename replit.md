@@ -6,8 +6,10 @@ Southern Grace Photos is a professional photography portfolio website featuring 
 
 ## Recent Updates (October 29, 2025)
 
-- **Booking Inquiries Management**: Added "Bookings" tab to admin panel displaying all customer booking requests. Shows complete inquiry details including name, email (mailto link), phone (tel link), session type, preferred date, message, and submission timestamp. Inquiries sorted by newest first.
-- **Email Notifications**: Integrated nodemailer to send email notifications to business email (Lorettogirl101@yahoo.com) when customers submit booking requests. Emails include all customer details (name, email, phone, session type, preferred date, message) in both HTML and plain text formats. Requires GMAIL_USER and GMAIL_APP_PASSWORD environment variables to be configured with valid Gmail credentials.
+- **Editable Page Content**: Added complete control over homepage text content through admin panel. New "Page Content" section allows editing hero tagline, welcome section text, and contact section description. All fields support multiline text and persist in database. Default values provided for fresh installations.
+- **Dynamic Package Selection**: Contact form now uses dynamic package selection instead of predefined session types. Package dropdown automatically populates from admin-configured packages, displaying name and price. Contact submissions store selected package name for admin review.
+- **Booking Inquiries Enhancement**: Updated booking inquiries display to show selected package name instead of session type. Admin panel Bookings tab now displays which specific package the customer is interested in.
+- **Email Notifications**: Integrated nodemailer to send email notifications to business email when customers submit booking requests. Emails include all customer details (name, email, phone, selected package, preferred date, message) in both HTML and plain text formats. Requires GMAIL_USER and GMAIL_APP_PASSWORD environment variables to be configured with valid Gmail credentials.
 - **Social Media Links**: Added editable social media links (Facebook, Instagram, Twitter/X, Pinterest) in admin panel. Links display as icon buttons in footer and conditionally render - only showing icons for configured links. All fields support full URL validation.
 - **Business Hours Management**: Added editable business hours field in admin panel with multiline textarea support. Hours display on home page contact section and can be completely cleared if desired. All contact fields (email, phone, address, hours) now conditionally render - hiding when null or empty.
 - **Hero Image Positioning**: Added visual drag-and-drop editor for positioning and sizing hero background images. Admins can now drag to reposition images and use a slider to adjust zoom level (50%-200%). Real-time preview shows exactly how the hero section will appear to visitors.
@@ -79,13 +81,16 @@ Preferred communication style: Simple, everyday language.
 - `sessions` table for session storage (shared by both auth methods)
 - `users` table for Replit Auth users (email, firstName, lastName, profileImageUrl)
 - `admin_users` table for local username/password admin accounts (username, passwordHash)
-- `contact_submissions` table for customer inquiries
-- `settings` table for site configuration (packages, scheduling toggle, business contact info, social media links)
+- `contact_submissions` table for customer inquiries (includes selectedPackage field)
+- `settings` table for site configuration (packages, scheduling toggle, page content, business contact info, social media links)
+  - Page content fields: heroText, welcomeText, contactText
   - Contact fields: businessEmail, businessPhone, businessAddress, businessHours
   - Social media fields: facebookUrl, instagramUrl, twitterUrl, pinterestUrl
+  - All text fields are validated (length limits, format requirements)
   - Contact fields are validated (email format, phone format, address/hours length)
   - Social media URLs are validated as proper URLs
   - Null or empty values cause fields to hide from public display (conditional rendering)
+  - Default values provided for heroText, welcomeText, and contactText on first installation
 - `gallery_images` table for portfolio images with categories and ordering
 - `hero_images` table for homepage background images with active flag and background positioning
 
@@ -181,10 +186,11 @@ The application supports two independent authentication methods:
 ### Key Features
 
 **Public Features:**
-- Hero section with full-screen photography
+- Hero section with full-screen photography and editable tagline
 - Filterable image gallery with lightbox
+- Welcome section with editable introductory text
 - Photography package display with pricing
-- Contact form with session type selection
+- Contact form with dynamic package selection
 - Responsive navigation with mobile menu
 
 **Admin Features (Authentication Required):**
@@ -195,7 +201,8 @@ The application supports two independent authentication methods:
 - Package management (add, edit, delete packages)
 - Feature list editing per package
 - Scheduling enable/disable toggle
-- **Booking inquiries viewing** - View all customer booking requests with details (name, email, phone, session type, preferred date, message, submission timestamp)
+- **Page content editing** - Edit hero tagline, welcome section text, and contact section description with live preview on homepage
+- **Booking inquiries viewing** - View all customer booking requests with details (name, email, phone, selected package, preferred date, message, submission timestamp)
 - Business contact information management (email, phone, address, hours)
 - Social media links management (Facebook, Instagram, Twitter/X, Pinterest)
 - Gallery image management (upload, categorize, delete, reorder)
