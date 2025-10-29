@@ -91,7 +91,7 @@ export const contactSubmissions = pgTable("contact_submissions", {
   name: text("name").notNull(),
   email: text("email").notNull(),
   phone: text("phone").notNull(),
-  sessionType: text("session_type").notNull(),
+  selectedPackage: text("selected_package").notNull(),
   preferredDate: text("preferred_date"),
   message: text("message").notNull(),
   createdAt: timestamp("created_at").notNull().default(sql`now()`),
@@ -109,6 +109,9 @@ export const settings = pgTable("settings", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   schedulingEnabled: boolean("scheduling_enabled").notNull().default(true),
   packages: jsonb("packages").notNull(),
+  heroText: text("hero_text"),
+  welcomeText: text("welcome_text"),
+  contactText: text("contact_text"),
   businessEmail: text("business_email"),
   businessPhone: text("business_phone"),
   businessAddress: text("business_address"),
@@ -122,6 +125,21 @@ export const settings = pgTable("settings", {
 export const insertSettingsSchema = createInsertSchema(settings).omit({
   id: true,
 }).extend({
+  heroText: z.union([
+    z.string().max(200, "Hero text is too long"),
+    z.literal(""),
+    z.null(),
+  ]).optional(),
+  welcomeText: z.union([
+    z.string().max(1000, "Welcome text is too long"),
+    z.literal(""),
+    z.null(),
+  ]).optional(),
+  contactText: z.union([
+    z.string().max(500, "Contact text is too long"),
+    z.literal(""),
+    z.null(),
+  ]).optional(),
   businessEmail: z.union([
     z.string().email("Please enter a valid email address"),
     z.literal(""),
