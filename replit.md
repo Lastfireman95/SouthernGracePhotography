@@ -4,6 +4,11 @@
 
 Southern Grace Photos is a professional photography portfolio website featuring a rustic, elegant design aesthetic. The application serves as a digital storefront for a photography business, showcasing work galleries, service packages, and providing contact/booking functionality. Built as a full-stack application with React frontend and Express backend, it emphasizes photography-first design with warm, organic visual language inspired by artisanal portfolio templates.
 
+## Recent Updates (October 29, 2025)
+
+- **Hero Image Positioning**: Added visual drag-and-drop editor for positioning and sizing hero background images. Admins can now drag to reposition images and use a slider to adjust zoom level (50%-200%). Real-time preview shows exactly how the hero section will appear to visitors.
+- **Contact Information Display**: Fixed issue where contact information (email, phone, address) was not updating on the home page when edited in admin panel. Contact section and footer now properly display business information from database settings.
+
 ## User Preferences
 
 Preferred communication style: Simple, everyday language.

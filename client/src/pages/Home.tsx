@@ -137,7 +137,12 @@ export default function Home() {
       </div>
       
       <div ref={contactRef}>
-        <ContactForm schedulingEnabled={schedulingEnabled} />
+        <ContactForm 
+          schedulingEnabled={schedulingEnabled}
+          businessEmail={settings?.businessEmail || undefined}
+          businessPhone={settings?.businessPhone || undefined}
+          businessAddress={settings?.businessAddress || undefined}
+        />
       </div>
       
       <Footer

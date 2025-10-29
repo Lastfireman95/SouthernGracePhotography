@@ -30,9 +30,17 @@ type ContactFormData = InsertContact;
 
 interface ContactFormProps {
   schedulingEnabled?: boolean;
+  businessEmail?: string;
+  businessPhone?: string;
+  businessAddress?: string;
 }
 
-export default function ContactForm({ schedulingEnabled = true }: ContactFormProps) {
+export default function ContactForm({ 
+  schedulingEnabled = true,
+  businessEmail = "info@southerngracephotos.com",
+  businessPhone = "(555) 123-4567",
+  businessAddress = "Serving the Greater Southern Region"
+}: ContactFormProps) {
   const { toast } = useToast();
 
   const form = useForm<ContactFormData>({
@@ -227,7 +235,7 @@ export default function ContactForm({ schedulingEnabled = true }: ContactFormPro
               </div>
               <div>
                 <h3 className="font-semibold text-foreground mb-1">Email</h3>
-                <p className="text-muted-foreground">info@southerngracephotos.com</p>
+                <p className="text-muted-foreground" data-testid="text-business-email">{businessEmail}</p>
               </div>
             </div>
 
@@ -237,7 +245,7 @@ export default function ContactForm({ schedulingEnabled = true }: ContactFormPro
               </div>
               <div>
                 <h3 className="font-semibold text-foreground mb-1">Phone</h3>
-                <p className="text-muted-foreground">(555) 123-4567</p>
+                <p className="text-muted-foreground" data-testid="text-business-phone">{businessPhone}</p>
               </div>
             </div>
 
@@ -247,7 +255,7 @@ export default function ContactForm({ schedulingEnabled = true }: ContactFormPro
               </div>
               <div>
                 <h3 className="font-semibold text-foreground mb-1">Location</h3>
-                <p className="text-muted-foreground">Serving the Greater Southern Region</p>
+                <p className="text-muted-foreground" data-testid="text-business-address">{businessAddress}</p>
               </div>
             </div>
 
