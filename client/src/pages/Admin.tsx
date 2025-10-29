@@ -6,6 +6,7 @@ import AdminPanel from "@/components/AdminPanel";
 import GalleryImageManager from "@/components/GalleryImageManager";
 import HeroImageManager from "@/components/HeroImageManager";
 import { useQuery } from "@tanstack/react-query";
+import { queryClient } from "@/lib/queryClient";
 import { Settings } from "@shared/schema";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
@@ -85,9 +86,13 @@ export default function Admin() {
             {settings && (
               <AdminPanel
                 packages={settings.packages as any}
-                onPackagesUpdate={() => {}}
+                onPackagesUpdate={() => {
+                  queryClient.invalidateQueries({ queryKey: ["/api/settings"] });
+                }}
                 schedulingEnabled={settings.schedulingEnabled}
-                onSchedulingToggle={() => {}}
+                onSchedulingToggle={() => {
+                  queryClient.invalidateQueries({ queryKey: ["/api/settings"] });
+                }}
               />
             )}
           </TabsContent>

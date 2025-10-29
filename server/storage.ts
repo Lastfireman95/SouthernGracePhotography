@@ -60,9 +60,10 @@ export class DatabaseStorage implements IStorage {
       .insert(users)
       .values(userData)
       .onConflictDoUpdate({
-        target: users.id,
+        target: users.email,
         set: {
-          ...userData,
+          name: userData.name,
+          profileImage: userData.profileImage,
           updatedAt: new Date(),
         },
       })
@@ -146,13 +147,13 @@ export class DatabaseStorage implements IStorage {
   }
 
   async updateSettings(insertSettings: InsertSettings): Promise<Settings> {
-    const existing = await this.getSettings();
+    const [existingRow] = await db.select().from(settings).limit(1);
     
-    if (existing) {
+    if (existingRow) {
       const [updated] = await db
         .update(settings)
         .set(insertSettings)
-        .where(eq(settings.id, existing.id))
+        .where(eq(settings.id, existingRow.id))
         .returning();
       return updated;
     } else {

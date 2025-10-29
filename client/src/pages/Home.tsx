@@ -61,8 +61,6 @@ export default function Home() {
     contactRef.current?.scrollIntoView({ behavior: 'smooth' });
   };
 
-  const heroImage = heroImageData?.url || heroImageFallback;
-
   const initialPackages = [
     {
       name: 'Essential',
@@ -101,6 +99,8 @@ export default function Home() {
   ];
 
   const [packages, setPackages] = useState(initialPackages);
+
+  const heroImage = heroImageData?.url || heroImageFallback;
 
   if (settingsLoading || galleryLoading || heroLoading) {
     return (
