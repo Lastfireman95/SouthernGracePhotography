@@ -3,6 +3,7 @@ import { useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
@@ -24,7 +25,8 @@ interface AdminPanelProps {
   businessEmail?: string | null;
   businessPhone?: string | null;
   businessAddress?: string | null;
-  onContactInfoUpdate: (info: { businessEmail?: string | null; businessPhone?: string | null; businessAddress?: string | null; }) => void;
+  businessHours?: string | null;
+  onContactInfoUpdate: (info: { businessEmail?: string | null; businessPhone?: string | null; businessAddress?: string | null; businessHours?: string | null; }) => void;
 }
 
 export default function AdminPanel({ 
@@ -35,6 +37,7 @@ export default function AdminPanel({
   businessEmail,
   businessPhone,
   businessAddress,
+  businessHours,
   onContactInfoUpdate
 }: AdminPanelProps) {
   const [editedPackages, setEditedPackages] = useState<Package[]>(packages);
@@ -42,6 +45,7 @@ export default function AdminPanel({
   const [editedBusinessEmail, setEditedBusinessEmail] = useState(businessEmail || '');
   const [editedBusinessPhone, setEditedBusinessPhone] = useState(businessPhone || '');
   const [editedBusinessAddress, setEditedBusinessAddress] = useState(businessAddress || '');
+  const [editedBusinessHours, setEditedBusinessHours] = useState(businessHours || '');
   const { toast } = useToast();
 
   useEffect(() => {
@@ -56,7 +60,8 @@ export default function AdminPanel({
     setEditedBusinessEmail(businessEmail || '');
     setEditedBusinessPhone(businessPhone || '');
     setEditedBusinessAddress(businessAddress || '');
-  }, [businessEmail, businessPhone, businessAddress]);
+    setEditedBusinessHours(businessHours || '');
+  }, [businessEmail, businessPhone, businessAddress, businessHours]);
 
   const handlePackageChange = (index: number, field: keyof Package, value: any) => {
     const updated = [...editedPackages];
@@ -103,6 +108,7 @@ export default function AdminPanel({
       businessEmail?: string;
       businessPhone?: string;
       businessAddress?: string;
+      businessHours?: string;
     }) => {
       const res = await apiRequest("PUT", "/api/settings", data);
       return await res.json();
@@ -136,6 +142,7 @@ export default function AdminPanel({
       businessEmail: editedBusinessEmail || null,
       businessPhone: editedBusinessPhone || null,
       businessAddress: editedBusinessAddress || null,
+      businessHours: editedBusinessHours || null,
     });
   };
 
@@ -189,6 +196,20 @@ export default function AdminPanel({
                     onChange={(e) => setEditedBusinessAddress(e.target.value)}
                     data-testid="input-business-address"
                   />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="business-hours">Business Hours</Label>
+                  <Textarea
+                    id="business-hours"
+                    placeholder="Mon-Fri: 9am - 6pm&#10;Sat: By appointment&#10;Sun: Closed"
+                    value={editedBusinessHours}
+                    onChange={(e) => setEditedBusinessHours(e.target.value)}
+                    className="min-h-24 resize-none"
+                    data-testid="input-business-hours"
+                  />
+                  <p className="text-sm text-muted-foreground">
+                    Enter your business hours (one line per day or time period)
+                  </p>
                 </div>
               </div>
             </CardContent>

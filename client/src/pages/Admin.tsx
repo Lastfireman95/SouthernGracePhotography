@@ -96,6 +96,7 @@ export default function Admin() {
                 businessEmail={settings.businessEmail}
                 businessPhone={settings.businessPhone}
                 businessAddress={settings.businessAddress}
+                businessHours={settings.businessHours}
                 onContactInfoUpdate={() => {
                   queryClient.invalidateQueries({ queryKey: ["/api/settings"] });
                 }}
