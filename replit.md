@@ -6,6 +6,7 @@ Southern Grace Photos is a professional photography portfolio website featuring 
 
 ## Recent Updates (October 29, 2025)
 
+- **Business Hours Management**: Added editable business hours field in admin panel with multiline textarea support. Hours display on home page contact section and can be completely cleared if desired. All contact fields (email, phone, address, hours) now conditionally render - hiding when null or empty.
 - **Hero Image Positioning**: Added visual drag-and-drop editor for positioning and sizing hero background images. Admins can now drag to reposition images and use a slider to adjust zoom level (50%-200%). Real-time preview shows exactly how the hero section will appear to visitors.
 - **Contact Information Display**: Fixed issue where contact information (email, phone, address) was not updating on the home page when edited in admin panel. Contact section and footer now properly display business information from database settings.
 
@@ -78,9 +79,9 @@ Preferred communication style: Simple, everyday language.
 - `admin_users` table for local username/password admin accounts (username, passwordHash)
 - `contact_submissions` table for customer inquiries
 - `settings` table for site configuration (packages, scheduling toggle, business contact info)
-  - Includes: businessEmail, businessPhone, businessAddress fields
-  - Contact fields are validated (email format, phone format, address length)
-  - Null values are normalized to empty strings for consistent display
+  - Includes: businessEmail, businessPhone, businessAddress, businessHours fields
+  - Contact fields are validated (email format, phone format, address/hours length)
+  - Null or empty values cause fields to hide from public display (conditional rendering)
 - `gallery_images` table for portfolio images with categories and ordering
 - `hero_images` table for homepage background images with active flag and background positioning
 
