@@ -5,6 +5,7 @@ import AdminPanel from "@/components/AdminPanel";
 import GalleryImageManager from "@/components/GalleryImageManager";
 import HeroImageManager from "@/components/HeroImageManager";
 import AdminUsersManager from "@/components/AdminUsersManager";
+import BookingInquiries from "@/components/BookingInquiries";
 import { useQuery } from "@tanstack/react-query";
 import { queryClient } from "@/lib/queryClient";
 import { Settings } from "@shared/schema";
@@ -67,9 +68,12 @@ export default function Admin() {
         </div>
 
         <Tabs defaultValue="packages" className="w-full">
-          <TabsList className="grid w-full grid-cols-4">
+          <TabsList className="grid w-full grid-cols-5">
             <TabsTrigger value="packages" data-testid="tab-packages">
               Packages & Settings
+            </TabsTrigger>
+            <TabsTrigger value="bookings" data-testid="tab-bookings">
+              Bookings
             </TabsTrigger>
             <TabsTrigger value="gallery" data-testid="tab-gallery">
               Gallery Images
@@ -106,6 +110,10 @@ export default function Admin() {
                 }}
               />
             )}
+          </TabsContent>
+
+          <TabsContent value="bookings">
+            <BookingInquiries />
           </TabsContent>
 
           <TabsContent value="gallery">
