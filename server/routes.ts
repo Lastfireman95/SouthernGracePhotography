@@ -4,6 +4,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
 import { ObjectStorageService, ObjectNotFoundError } from "./objectStorage";
+import { emailService } from "./services/emailService";
 import { 
   insertContactSchema, 
   insertSettingsSchema, 
@@ -164,6 +165,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const validatedData = insertContactSchema.parse(req.body);
       const contact = await storage.createContact(validatedData);
+      
+      // Send email notification to business email
+      try {
+        const settings = await storage.getSettings();
+        const businessEmail = settings.businessEmail || 'Lorettogirl101@yahoo.com';
+        
+        await emailService.sendBookingNotification(businessEmail, {
+          customerName: validatedData.name,
+          customerEmail: validatedData.email,
+          customerPhone: validatedData.phone,
+          sessionType: validatedData.sessionType,
+          preferredDate: validatedData.preferredDate || undefined,
+          message: validatedData.message,
+        });
+      } catch (emailError) {
+        console.error("Failed to send email notification:", emailError);
+        // Don't fail the contact submission if email fails
+      }
+      
       res.json(contact);
     } catch (error) {
       if (error instanceof z.ZodError) {
