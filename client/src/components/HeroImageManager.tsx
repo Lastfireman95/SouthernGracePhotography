@@ -8,22 +8,26 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
-import { Trash2, Upload, Check } from "lucide-react";
+import { Trash2, Upload, Check, Edit } from "lucide-react";
 import type { UploadResult } from "@uppy/core";
 import type { HeroImage } from "@shared/schema";
+import HeroImagePositionEditor from "./HeroImagePositionEditor";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 export default function HeroImageManager() {
   const { toast } = useToast();
   const [uploadedURL, setUploadedURL] = useState("");
   const [alt, setAlt] = useState("");
   const [backgroundPosition, setBackgroundPosition] = useState("center 65%");
+  const [backgroundSize, setBackgroundSize] = useState("100%");
+  const [editingImage, setEditingImage] = useState<HeroImage | null>(null);
 
   const { data: images = [], isLoading } = useQuery<HeroImage[]>({
     queryKey: ["/api/hero-images"],
   });
 
   const createImageMutation = useMutation({
-    mutationFn: async (data: { imageURL: string; alt: string; backgroundPosition?: string; isActive?: boolean }) => {
+    mutationFn: async (data: { imageURL: string; alt: string; backgroundPosition?: string; backgroundSize?: string; isActive?: boolean }) => {
       return await apiRequest("POST", "/api/hero-images", data);
     },
     onSuccess: () => {
@@ -32,6 +36,7 @@ export default function HeroImageManager() {
       setUploadedURL("");
       setAlt("");
       setBackgroundPosition("center 65%");
+      setBackgroundSize("100%");
       toast({
         title: "Success",
         description: "Hero image added successfully.",
@@ -41,6 +46,28 @@ export default function HeroImageManager() {
       toast({
         title: "Error",
         description: "Failed to add hero image.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const updateImageMutation = useMutation({
+    mutationFn: async ({ id, data }: { id: string; data: { backgroundPosition?: string; backgroundSize?: string } }) => {
+      return await apiRequest("PATCH", `/api/hero-images/${id}`, data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/hero-images"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/hero-images/active"] });
+      setEditingImage(null);
+      toast({
+        title: "Success",
+        description: "Hero image updated successfully.",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to update hero image.",
         variant: "destructive",
       });
     },
@@ -119,7 +146,24 @@ export default function HeroImageManager() {
       imageURL: uploadedURL,
       alt,
       backgroundPosition,
+      backgroundSize,
       isActive: images.length === 0, // Auto-activate if it's the first image
+    });
+  };
+
+  const handlePositionChange = (position: string, scale: number) => {
+    setBackgroundPosition(position);
+    setBackgroundSize(`${scale}%`);
+  };
+
+  const handleEditPositionChange = (position: string, scale: number) => {
+    if (!editingImage) return;
+    updateImageMutation.mutate({
+      id: editingImage.id,
+      data: {
+        backgroundPosition: position,
+        backgroundSize: `${scale}%`,
+      },
     });
   };
 
@@ -168,19 +212,13 @@ export default function HeroImageManager() {
             />
           </div>
 
-          <div>
-            <Label htmlFor="hero-bg-position">Background Position</Label>
-            <Input
-              id="hero-bg-position"
-              value={backgroundPosition}
-              onChange={(e) => setBackgroundPosition(e.target.value)}
-              placeholder="e.g., center 65%, center top, left center"
-              data-testid="input-hero-bg-position"
+          {uploadedURL && (
+            <HeroImagePositionEditor
+              imageUrl={uploadedURL}
+              initialPosition={backgroundPosition}
+              onPositionChange={handlePositionChange}
             />
-            <p className="text-xs text-muted-foreground mt-1">
-              CSS background-position value (e.g., "center 65%" or "center top")
-            </p>
-          </div>
+          )}
 
           <Button
             onClick={handleSave}
@@ -223,6 +261,15 @@ export default function HeroImageManager() {
                 <div className="mt-2 flex justify-between items-start gap-2">
                   <p className="text-sm font-medium flex-1">{image.alt}</p>
                   <div className="flex gap-2">
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => setEditingImage(image)}
+                      data-testid={`button-edit-position-${image.id}`}
+                    >
+                      <Edit className="w-4 h-4 mr-1" />
+                      Position
+                    </Button>
                     {!image.isActive && (
                       <Button
                         size="sm"
@@ -251,6 +298,33 @@ export default function HeroImageManager() {
           </div>
         </CardContent>
       </Card>
+
+      {/* Edit Position Dialog */}
+      <Dialog open={!!editingImage} onOpenChange={(open) => !open && setEditingImage(null)}>
+        <DialogContent className="max-w-3xl">
+          <DialogHeader>
+            <DialogTitle>Adjust Image Position & Size</DialogTitle>
+          </DialogHeader>
+          {editingImage && (
+            <div className="space-y-4">
+              <HeroImagePositionEditor
+                imageUrl={editingImage.url}
+                initialPosition={editingImage.backgroundPosition}
+                onPositionChange={handleEditPositionChange}
+              />
+              <div className="flex justify-end gap-2">
+                <Button
+                  variant="outline"
+                  onClick={() => setEditingImage(null)}
+                  data-testid="button-cancel-edit"
+                >
+                  Close
+                </Button>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
