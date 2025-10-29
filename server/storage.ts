@@ -150,9 +150,15 @@ export class DatabaseStorage implements IStorage {
     const [existingRow] = await db.select().from(settings).limit(1);
     
     if (existingRow) {
+      // NOTE: Explicitly setting individual fields instead of spreading insertSettings
+      // to ensure JSONB columns are properly updated by Drizzle ORM
+      // If new columns are added to settings table, they must be added here
       const [updated] = await db
         .update(settings)
-        .set(insertSettings)
+        .set({
+          schedulingEnabled: insertSettings.schedulingEnabled,
+          packages: insertSettings.packages,
+        })
         .where(eq(settings.id, existingRow.id))
         .returning();
       return updated;
