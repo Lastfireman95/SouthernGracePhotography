@@ -1,13 +1,26 @@
 import { Facebook, Instagram, Mail } from "lucide-react";
+import { SiPinterest, SiX } from "react-icons/si";
 import { Button } from "@/components/ui/button";
 
 interface FooterProps {
   businessEmail?: string | null;
   businessPhone?: string | null;
   businessAddress?: string | null;
+  facebookUrl?: string | null;
+  instagramUrl?: string | null;
+  twitterUrl?: string | null;
+  pinterestUrl?: string | null;
 }
 
-export default function Footer({ businessEmail, businessPhone, businessAddress }: FooterProps) {
+export default function Footer({ 
+  businessEmail, 
+  businessPhone, 
+  businessAddress,
+  facebookUrl,
+  instagramUrl,
+  twitterUrl,
+  pinterestUrl
+}: FooterProps) {
   const currentYear = new Date().getFullYear();
 
   return (
@@ -21,35 +34,62 @@ export default function Footer({ businessEmail, businessPhone, businessAddress }
             <p className="text-muted-foreground mb-4">
               Capturing the beauty and grace of life's most precious moments throughout the South.
             </p>
-            <div className="flex gap-3">
-              <Button
-                size="icon"
-                variant="ghost"
-                className="rounded-full"
-                data-testid="button-facebook"
-                onClick={() => console.log('Facebook clicked')}
-              >
-                <Facebook className="w-5 h-5" />
-              </Button>
-              <Button
-                size="icon"
-                variant="ghost"
-                className="rounded-full"
-                data-testid="button-instagram"
-                onClick={() => console.log('Instagram clicked')}
-              >
-                <Instagram className="w-5 h-5" />
-              </Button>
-              <Button
-                size="icon"
-                variant="ghost"
-                className="rounded-full"
-                data-testid="button-email"
-                onClick={() => console.log('Email clicked')}
-              >
-                <Mail className="w-5 h-5" />
-              </Button>
-            </div>
+            {(facebookUrl || instagramUrl || twitterUrl || pinterestUrl) && (
+              <div className="flex gap-3">
+                {facebookUrl && (
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    className="rounded-full"
+                    data-testid="button-facebook"
+                    asChild
+                  >
+                    <a href={facebookUrl} target="_blank" rel="noopener noreferrer">
+                      <Facebook className="w-5 h-5" />
+                    </a>
+                  </Button>
+                )}
+                {instagramUrl && (
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    className="rounded-full"
+                    data-testid="button-instagram"
+                    asChild
+                  >
+                    <a href={instagramUrl} target="_blank" rel="noopener noreferrer">
+                      <Instagram className="w-5 h-5" />
+                    </a>
+                  </Button>
+                )}
+                {twitterUrl && (
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    className="rounded-full"
+                    data-testid="button-twitter"
+                    asChild
+                  >
+                    <a href={twitterUrl} target="_blank" rel="noopener noreferrer">
+                      <SiX className="w-4 h-4" />
+                    </a>
+                  </Button>
+                )}
+                {pinterestUrl && (
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    className="rounded-full"
+                    data-testid="button-pinterest"
+                    asChild
+                  >
+                    <a href={pinterestUrl} target="_blank" rel="noopener noreferrer">
+                      <SiPinterest className="w-4 h-4" />
+                    </a>
+                  </Button>
+                )}
+              </div>
+            )}
           </div>
 
           <div>

@@ -150,6 +150,10 @@ export default function Home() {
         businessEmail={settings?.businessEmail}
         businessPhone={settings?.businessPhone}
         businessAddress={settings?.businessAddress}
+        facebookUrl={settings?.facebookUrl}
+        instagramUrl={settings?.instagramUrl}
+        twitterUrl={settings?.twitterUrl}
+        pinterestUrl={settings?.pinterestUrl}
       />
     </div>
   );
