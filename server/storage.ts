@@ -45,6 +45,7 @@ export interface IStorage {
   
   // Gallery image operations
   createGalleryImage(image: InsertGalleryImage): Promise<GalleryImage>;
+  createGalleryImagesBatch(images: InsertGalleryImage[]): Promise<GalleryImage[]>;
   getAllGalleryImages(): Promise<GalleryImage[]>;
   getGalleryImage(id: string): Promise<GalleryImage | undefined>;
   updateGalleryImage(id: string, image: Partial<InsertGalleryImage>): Promise<GalleryImage>;
@@ -236,6 +237,17 @@ export class DatabaseStorage implements IStorage {
       .values(insertImage)
       .returning();
     return image;
+  }
+
+  async createGalleryImagesBatch(insertImages: InsertGalleryImage[]): Promise<GalleryImage[]> {
+    if (insertImages.length === 0) {
+      return [];
+    }
+    const images = await db
+      .insert(galleryImages)
+      .values(insertImages)
+      .returning();
+    return images;
   }
 
   async getAllGalleryImages(): Promise<GalleryImage[]> {

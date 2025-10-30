@@ -19,12 +19,16 @@ import { Trash2, Upload } from "lucide-react";
 import type { UploadResult } from "@uppy/core";
 import type { GalleryImage } from "@shared/schema";
 
+interface UploadedImage {
+  url: string;
+  alt: string;
+  category: string;
+  order: string;
+}
+
 export default function GalleryImageManager() {
   const { toast } = useToast();
-  const [uploadedURL, setUploadedURL] = useState("");
-  const [alt, setAlt] = useState("");
-  const [category, setCategory] = useState("Seniors");
-  const [order, setOrder] = useState("0");
+  const [uploadedImages, setUploadedImages] = useState<UploadedImage[]>([]);
 
   const { data: images = [], isLoading } = useQuery<GalleryImage[]>({
     queryKey: ["/api/gallery-images"],
@@ -34,25 +38,22 @@ export default function GalleryImageManager() {
     staleTime: Infinity,
   });
 
-  const createImageMutation = useMutation({
-    mutationFn: async (data: { imageURL: string; alt: string; category: string; order: string }) => {
-      return await apiRequest("POST", "/api/gallery-images", data);
+  const createImagesBatchMutation = useMutation({
+    mutationFn: async (data: { images: { imageURL: string; alt: string; category: string; order: string }[] }) => {
+      return await apiRequest("POST", "/api/gallery-images/batch", data);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/gallery-images"] });
-      setUploadedURL("");
-      setAlt("");
-      setCategory("Seniors");
-      setOrder("0");
+      setUploadedImages([]);
       toast({
         title: "Success",
-        description: "Gallery image added successfully.",
+        description: "Gallery images added successfully.",
       });
     },
     onError: () => {
       toast({
         title: "Error",
-        description: "Failed to add gallery image.",
+        description: "Failed to add gallery images.",
         variant: "destructive",
       });
     },
@@ -88,30 +89,61 @@ export default function GalleryImageManager() {
   };
 
   const handleUploadComplete = (result: UploadResult<Record<string, unknown>, Record<string, unknown>>) => {
-    if (result.successful && result.successful[0]) {
-      const uploadURL = result.successful[0].uploadURL as string;
-      setUploadedURL(uploadURL);
+    if (result.successful && result.successful.length > 0) {
+      const newImages = result.successful.map((file, index) => ({
+        url: file.uploadURL as string,
+        alt: "",
+        category: "Seniors",
+        order: String(index),
+      }));
+      setUploadedImages(newImages);
       toast({
         title: "Upload successful",
-        description: "Image uploaded. Fill in the details and save.",
+        description: `${result.successful.length} image(s) uploaded. Fill in the details and save.`,
       });
     }
   };
 
-  const handleSave = () => {
-    if (!uploadedURL || !alt || !category) {
+  const updateImageField = (index: number, field: keyof UploadedImage, value: string) => {
+    setUploadedImages(prev => {
+      const updated = [...prev];
+      updated[index] = { ...updated[index], [field]: value };
+      return updated;
+    });
+  };
+
+  const removeUploadedImage = (index: number) => {
+    setUploadedImages(prev => prev.filter((_, i) => i !== index));
+  };
+
+  const handleSaveAll = () => {
+    if (uploadedImages.length === 0) {
       toast({
-        title: "Validation error",
-        description: "Please upload an image and fill in all fields.",
+        title: "No images",
+        description: "Please upload images first.",
         variant: "destructive",
       });
       return;
     }
-    createImageMutation.mutate({
-      imageURL: uploadedURL,
-      alt,
-      category,
-      order,
+
+    // Validate all images have descriptions
+    const incompleteImages = uploadedImages.filter(img => !img.alt);
+    if (incompleteImages.length > 0) {
+      toast({
+        title: "Validation error",
+        description: "Please add descriptions for all images.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    createImagesBatchMutation.mutate({
+      images: uploadedImages.map(img => ({
+        imageURL: img.url,
+        alt: img.alt,
+        category: img.category,
+        order: img.order,
+      })),
     });
   };
 
@@ -123,14 +155,14 @@ export default function GalleryImageManager() {
     <div className="space-y-6">
       <Card>
         <CardHeader>
-          <CardTitle>Add New Gallery Image</CardTitle>
+          <CardTitle>Add New Gallery Images</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <div>
-            <Label>Upload Image</Label>
+            <Label>Upload Images (up to 10)</Label>
             <div className="mt-2">
               <ObjectUploader
-                maxNumberOfFiles={1}
+                maxNumberOfFiles={10}
                 maxFileSize={10485760}
                 onGetUploadParameters={handleGetUploadParameters}
                 onComplete={handleUploadComplete}
@@ -138,62 +170,98 @@ export default function GalleryImageManager() {
                 buttonClassName="bg-primary text-primary-foreground hover:bg-primary/90 h-12 text-base font-medium"
               >
                 <Upload className="w-5 h-5 mr-2" />
-                {uploadedURL ? "Change Image" : "Browse Files to Upload"}
+                Browse Files to Upload
               </ObjectUploader>
             </div>
-            {uploadedURL && (
+            {uploadedImages.length > 0 && (
               <p className="text-sm text-green-600 dark:text-green-400 mt-2 font-medium">
-                ✓ Image uploaded successfully
+                ✓ {uploadedImages.length} image(s) uploaded
               </p>
             )}
           </div>
 
-          <div>
-            <Label htmlFor="alt">Image Description</Label>
-            <Input
-              id="alt"
-              value={alt}
-              onChange={(e) => setAlt(e.target.value)}
-              placeholder="e.g., Senior portrait with vintage truck"
-              data-testid="input-alt"
-            />
-          </div>
-
-          <div>
-            <Label htmlFor="category">Category</Label>
-            <Select value={category} onValueChange={setCategory}>
-              <SelectTrigger id="category" data-testid="select-category">
-                <SelectValue placeholder="Select category" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="Seniors">Seniors</SelectItem>
-                <SelectItem value="Family">Family</SelectItem>
-                <SelectItem value="Holiday">Holiday</SelectItem>
-                <SelectItem value="Weddings">Weddings</SelectItem>
-                <SelectItem value="Newborns">Newborns</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-
-          <div>
-            <Label htmlFor="order">Display Order</Label>
-            <Input
-              id="order"
-              type="number"
-              value={order}
-              onChange={(e) => setOrder(e.target.value)}
-              placeholder="0"
-              data-testid="input-order"
-            />
-          </div>
-
-          <Button
-            onClick={handleSave}
-            disabled={createImageMutation.isPending}
-            data-testid="button-save-image"
-          >
-            {createImageMutation.isPending ? "Saving..." : "Save Gallery Image"}
-          </Button>
+          {uploadedImages.length > 0 && (
+            <div className="space-y-4 pt-4 border-t">
+              <div className="flex justify-between items-center">
+                <h3 className="text-lg font-semibold">Uploaded Images ({uploadedImages.length})</h3>
+                <Button
+                  onClick={handleSaveAll}
+                  disabled={createImagesBatchMutation.isPending}
+                  data-testid="button-save-all"
+                >
+                  {createImagesBatchMutation.isPending ? "Saving..." : `Save All ${uploadedImages.length} Images`}
+                </Button>
+              </div>
+              
+              <div className="grid grid-cols-1 gap-4">
+                {uploadedImages.map((image, index) => (
+                  <Card key={index} className="p-4">
+                    <div className="flex gap-4">
+                      <div className="w-32 h-32 flex-shrink-0 bg-muted rounded-md overflow-hidden">
+                        <img
+                          src={image.url}
+                          alt={`Upload ${index + 1}`}
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                      <div className="flex-1 space-y-3">
+                        <div>
+                          <Label htmlFor={`alt-${index}`}>Description *</Label>
+                          <Input
+                            id={`alt-${index}`}
+                            value={image.alt}
+                            onChange={(e) => updateImageField(index, "alt", e.target.value)}
+                            placeholder="e.g., Senior portrait with vintage truck"
+                            data-testid={`input-alt-${index}`}
+                          />
+                        </div>
+                        <div className="grid grid-cols-2 gap-3">
+                          <div>
+                            <Label htmlFor={`category-${index}`}>Category</Label>
+                            <Select 
+                              value={image.category} 
+                              onValueChange={(value) => updateImageField(index, "category", value)}
+                            >
+                              <SelectTrigger id={`category-${index}`} data-testid={`select-category-${index}`}>
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="Seniors">Seniors</SelectItem>
+                                <SelectItem value="Family">Family</SelectItem>
+                                <SelectItem value="Holiday">Holiday</SelectItem>
+                                <SelectItem value="Weddings">Weddings</SelectItem>
+                                <SelectItem value="Newborns">Newborns</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </div>
+                          <div>
+                            <Label htmlFor={`order-${index}`}>Order</Label>
+                            <Input
+                              id={`order-${index}`}
+                              type="number"
+                              value={image.order}
+                              onChange={(e) => updateImageField(index, "order", e.target.value)}
+                              data-testid={`input-order-${index}`}
+                            />
+                          </div>
+                        </div>
+                      </div>
+                      <div className="flex-shrink-0">
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          onClick={() => removeUploadedImage(index)}
+                          data-testid={`button-remove-${index}`}
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </Button>
+                      </div>
+                    </div>
+                  </Card>
+                ))}
+              </div>
+            </div>
+          )}
         </CardContent>
       </Card>
 

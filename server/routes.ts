@@ -297,6 +297,52 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.post("/api/gallery-images/batch", isAuthenticated, async (req, res) => {
+    try {
+      const user = req.user as any;
+      const userId = user?.claims?.sub;
+      const images = req.body.images;
+      
+      if (!Array.isArray(images) || images.length === 0) {
+        return res.status(400).json({ error: "images array is required" });
+      }
+
+      // Validate each image has required fields
+      for (const img of images) {
+        if (!img.imageURL || !img.alt || !img.category) {
+          return res.status(400).json({ error: "Each image requires imageURL, alt, and category" });
+        }
+      }
+
+      const objectStorageService = new ObjectStorageService();
+      
+      // Set ACL for all images and prepare data for batch insert
+      const preparedImages = await Promise.all(
+        images.map(async (img: any) => {
+          const normalizedPath = await objectStorageService.trySetObjectEntityAclPolicy(
+            img.imageURL,
+            {
+              owner: userId,
+              visibility: "public",
+            },
+          );
+          return {
+            url: normalizedPath,
+            alt: img.alt,
+            category: img.category,
+            order: img.order || "0",
+          };
+        })
+      );
+
+      const createdImages = await storage.createGalleryImagesBatch(preparedImages);
+      res.json(createdImages);
+    } catch (error) {
+      console.error("Error creating gallery images batch:", error);
+      res.status(500).json({ error: "Failed to create gallery images" });
+    }
+  });
+
   app.patch("/api/gallery-images/:id", isAuthenticated, async (req, res) => {
     try {
       const { id } = req.params;
