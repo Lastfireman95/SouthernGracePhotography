@@ -1,12 +1,37 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { apiRequest, queryClient } from "@/lib/queryClient";
 import { Contact } from "@shared/schema";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Calendar, Mail, Phone, MessageSquare, User } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { useToast } from "@/hooks/use-toast";
+import { Calendar, Mail, Phone, MessageSquare, User, Trash2 } from "lucide-react";
 
 export default function BookingInquiries() {
+  const { toast } = useToast();
+  
   const { data: inquiries, isLoading } = useQuery<Contact[]>({
     queryKey: ["/api/contacts"],
+  });
+
+  const deleteInquiryMutation = useMutation({
+    mutationFn: async (id: string) => {
+      return await apiRequest("DELETE", `/api/contacts/${id}`, {});
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/contacts"] });
+      toast({
+        title: "Success",
+        description: "Booking inquiry deleted successfully.",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to delete booking inquiry.",
+        variant: "destructive",
+      });
+    },
   });
 
   if (isLoading) {
@@ -66,14 +91,26 @@ export default function BookingInquiries() {
                       {inquiry.selectedPackage}
                     </Badge>
                   </div>
-                  <div className="text-sm text-muted-foreground" data-testid={`text-date-${inquiry.id}`}>
-                    {new Date(inquiry.createdAt).toLocaleDateString('en-US', {
-                      month: 'short',
-                      day: 'numeric',
-                      year: 'numeric',
-                      hour: '2-digit',
-                      minute: '2-digit',
-                    })}
+                  <div className="flex items-center gap-3">
+                    <div className="text-sm text-muted-foreground" data-testid={`text-date-${inquiry.id}`}>
+                      {new Date(inquiry.createdAt).toLocaleDateString('en-US', {
+                        month: 'short',
+                        day: 'numeric',
+                        year: 'numeric',
+                        hour: '2-digit',
+                        minute: '2-digit',
+                      })}
+                    </div>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => deleteInquiryMutation.mutate(inquiry.id)}
+                      disabled={deleteInquiryMutation.isPending}
+                      data-testid={`button-delete-inquiry-${inquiry.id}`}
+                      title="Delete inquiry"
+                    >
+                      <Trash2 className="h-4 w-4 text-destructive" />
+                    </Button>
                   </div>
                 </div>
               </CardHeader>

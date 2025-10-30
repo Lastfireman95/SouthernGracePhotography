@@ -205,14 +205,15 @@ export default function HeroImageManager() {
                 maxFileSize={10485760}
                 onGetUploadParameters={handleGetUploadParameters}
                 onComplete={handleUploadComplete}
-                buttonVariant="outline"
+                buttonVariant="default"
+                buttonClassName="bg-primary text-primary-foreground hover:bg-primary/90 h-12 text-base font-medium"
               >
-                <Upload className="w-4 h-4 mr-2" />
-                {uploadedURL ? "Change Image" : "Upload Image"}
+                <Upload className="w-5 h-5 mr-2" />
+                {uploadedURL ? "Change Image" : "Browse Files to Upload"}
               </ObjectUploader>
             </div>
             {uploadedURL && (
-              <p className="text-sm text-muted-foreground mt-2">
+              <p className="text-sm text-green-600 dark:text-green-400 mt-2 font-medium">
                 ✓ Image uploaded successfully
               </p>
             )}

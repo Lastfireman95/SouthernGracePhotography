@@ -4,7 +4,7 @@ export interface BookingNotification {
   customerName: string;
   customerEmail: string;
   customerPhone: string;
-  sessionType: string;
+  selectedPackage: string;
   preferredDate?: string;
   message: string;
 }
@@ -66,8 +66,8 @@ export class EmailService {
               </div>
               
               <div class="field">
-                <div class="label">Session Type:</div>
-                <div class="value">${booking.sessionType}</div>
+                <div class="label">Selected Package:</div>
+                <div class="value">${booking.selectedPackage}</div>
               </div>
               
               ${booking.preferredDate ? `
@@ -96,7 +96,7 @@ New Booking Request - Southern Grace Photos
 Customer Name: ${booking.customerName}
 Email: ${booking.customerEmail}
 Phone: ${booking.customerPhone}
-Session Type: ${booking.sessionType}
+Selected Package: ${booking.selectedPackage}
 ${booking.preferredDate ? `Preferred Date: ${booking.preferredDate}\n` : ''}
 Message: ${booking.message}
     `.trim();
@@ -104,7 +104,7 @@ Message: ${booking.message}
     await this.transporter.sendMail({
       from: `"Southern Grace Photos" <${process.env.GMAIL_USER}>`,
       to: recipientEmail,
-      subject: `New Booking Inquiry: ${booking.sessionType} - ${booking.customerName}`,
+      subject: `New Booking Inquiry: ${booking.selectedPackage} - ${booking.customerName}`,
       text: emailText,
       html: emailHtml,
     });

@@ -176,7 +176,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           customerName: validatedData.name,
           customerEmail: validatedData.email,
           customerPhone: validatedData.phone,
-          sessionType: validatedData.sessionType,
+          selectedPackage: validatedData.selectedPackage,
           preferredDate: validatedData.preferredDate || undefined,
           message: validatedData.message,
         });
@@ -202,6 +202,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(contacts);
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch contacts" });
+    }
+  });
+
+  // Delete contact submission (protected)
+  app.delete("/api/contacts/:id", isAuthenticated, async (req, res) => {
+    try {
+      const { id } = req.params;
+      await storage.deleteContact(id);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error deleting contact:", error);
+      res.status(500).json({ error: "Failed to delete contact" });
     }
   });
 
