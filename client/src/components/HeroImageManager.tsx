@@ -26,6 +26,10 @@ export default function HeroImageManager() {
 
   const { data: images = [], isLoading } = useQuery<HeroImage[]>({
     queryKey: ["/api/hero-images"],
+    refetchOnWindowFocus: false,
+    refetchOnMount: false,
+    refetchOnReconnect: false,
+    staleTime: Infinity,
   });
 
   const createImageMutation = useMutation({

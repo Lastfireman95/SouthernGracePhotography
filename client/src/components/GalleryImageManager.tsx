@@ -28,6 +28,10 @@ export default function GalleryImageManager() {
 
   const { data: images = [], isLoading } = useQuery<GalleryImage[]>({
     queryKey: ["/api/gallery-images"],
+    refetchOnWindowFocus: false,
+    refetchOnMount: false,
+    refetchOnReconnect: false,
+    staleTime: Infinity,
   });
 
   const createImageMutation = useMutation({
