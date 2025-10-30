@@ -4,7 +4,11 @@
 
 Southern Grace Photos is a professional photography portfolio website featuring a rustic, elegant design aesthetic. The application serves as a digital storefront for a photography business, showcasing work galleries, service packages, and providing contact/booking functionality. Built as a full-stack application with React frontend and Express backend, it emphasizes photography-first design with warm, organic visual language inspired by artisanal portfolio templates.
 
-## Recent Updates (October 29, 2025)
+## Recent Updates (October 30, 2025)
+
+- **Upload Modal Fix**: Fixed file upload button issue where clicking "Browse Files to Upload" didn't open file picker. Added required Uppy CSS imports (@uppy/core/css/style.css and @uppy/dashboard/css/style.css) to main.tsx. Upload modal now displays properly with drag-and-drop area and file selection interface for both Gallery and Hero image managers.
+
+## Previous Updates (October 29, 2025)
 
 - **Editable Page Content**: Added complete control over homepage text content through admin panel. New "Page Content" section allows editing hero tagline, welcome section text, and contact section description. All fields support multiline text and persist in database. Default values provided for fresh installations.
 - **Dynamic Package Selection**: Contact form now uses dynamic package selection instead of predefined session types. Package dropdown automatically populates from admin-configured packages, displaying name and price. Contact submissions store selected package name for admin review.
