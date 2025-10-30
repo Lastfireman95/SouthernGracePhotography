@@ -6,6 +6,7 @@ Southern Grace Photos is a professional photography portfolio website featuring 
 
 ## Recent Updates (October 30, 2025)
 
+- **Multi-Image Gallery Upload**: Enhanced gallery uploader to support batch uploads of up to 10 images at once. Admins can now select multiple files, add individual descriptions and categories for each, and save all images in a single operation. Each image shown in preview card with thumbnail, customizable metadata, and remove option. Backend batch endpoint creates all images atomically with proper ACL policies.
 - **Upload Modal Fix**: Fixed file upload button issue where clicking "Browse Files to Upload" didn't open file picker. Added required Uppy CSS imports (@uppy/core/css/style.css and @uppy/dashboard/css/style.css) to main.tsx. Upload modal now displays properly with drag-and-drop area and file selection interface for both Gallery and Hero image managers.
 
 ## Previous Updates (October 29, 2025)
