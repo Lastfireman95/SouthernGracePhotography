@@ -93,7 +93,7 @@ export default function AdminLogin() {
       <div className="w-full max-w-md space-y-6">
         <div className="text-center mb-8">
           <h1 className="font-serif text-4xl font-semibold text-foreground mb-2">
-            Southern Grace Photos
+            Southern Grace Photography
           </h1>
           <p className="text-muted-foreground">Admin Login</p>
         </div>

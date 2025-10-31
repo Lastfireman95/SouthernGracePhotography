@@ -26,7 +26,7 @@ export default function Hero({ image, backgroundPosition = 'center 65%', backgro
       
       <div className="relative z-10 text-center px-6 max-w-4xl mx-auto">
         <h1 className="font-script text-5xl md:text-7xl lg:text-8xl text-white mb-4">
-          Southern Grace Photos
+          Southern Grace Photography
         </h1>
         <p className="font-serif text-xl md:text-3xl text-white/95 mb-8 italic">
           {heroText || "Capturing life's most precious moments"}

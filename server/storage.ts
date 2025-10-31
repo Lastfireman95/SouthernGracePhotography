@@ -149,7 +149,7 @@ export class DatabaseStorage implements IStorage {
       const defaultSettings: InsertSettings = {
         schedulingEnabled: true,
         heroText: "Capturing life's most precious moments",
-        welcomeText: "Welcome to Southern Grace Photos! We specialize in capturing your most precious moments with a timeless, elegant style. Every photo tells a story, and we're here to help you preserve yours beautifully.",
+        welcomeText: "Welcome to Southern Grace Photography! We specialize in capturing your most precious moments with a timeless, elegant style. Every photo tells a story, and we're here to help you preserve yours beautifully.",
         contactText: "Ready to capture your special moments? Let's start planning your session",
         packages: [
           {

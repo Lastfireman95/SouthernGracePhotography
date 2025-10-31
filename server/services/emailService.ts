@@ -45,7 +45,7 @@ export class EmailService {
           <div class="container">
             <div class="header">
               <h1>New Booking Request</h1>
-              <p>Southern Grace Photos</p>
+              <p>Southern Grace Photography</p>
             </div>
             <div class="content">
               <p>You have received a new booking inquiry:</p>
@@ -83,7 +83,7 @@ export class EmailService {
               </div>
             </div>
             <div class="footer">
-              <p>This is an automated notification from your Southern Grace Photos website.</p>
+              <p>This is an automated notification from your Southern Grace Photography website.</p>
             </div>
           </div>
         </body>
@@ -91,7 +91,7 @@ export class EmailService {
     `;
 
     const emailText = `
-New Booking Request - Southern Grace Photos
+New Booking Request - Southern Grace Photography
 
 Customer Name: ${booking.customerName}
 Email: ${booking.customerEmail}
@@ -102,7 +102,7 @@ Message: ${booking.message}
     `.trim();
 
     await this.transporter.sendMail({
-      from: `"Southern Grace Photos" <${process.env.GMAIL_USER}>`,
+      from: `"Southern Grace Photography" <${process.env.GMAIL_USER}>`,
       to: recipientEmail,
       subject: `New Booking Inquiry: ${booking.selectedPackage} - ${booking.customerName}`,
       text: emailText,

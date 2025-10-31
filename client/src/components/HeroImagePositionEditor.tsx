@@ -187,7 +187,7 @@ export default function HeroImagePositionEditor({
             <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
               <div className="text-center">
                 <h2 className="font-script text-3xl md:text-5xl text-white mb-2">
-                  Southern Grace Photos
+                  Southern Grace Photography
                 </h2>
                 <p className="font-serif text-sm md:text-lg text-white/95 italic">
                   Capturing life's most precious moments

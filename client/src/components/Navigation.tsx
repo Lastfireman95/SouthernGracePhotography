@@ -39,7 +39,7 @@ export default function Navigation({ onNavigate }: NavigationProps) {
             className="font-script text-2xl md:text-3xl text-foreground hover-elevate active-elevate-2 px-2 py-1 rounded-md"
             data-testid="button-logo"
           >
-            Southern Grace Photos
+            Southern Grace Photography
           </button>
 
           <div className="hidden md:flex items-center gap-8">

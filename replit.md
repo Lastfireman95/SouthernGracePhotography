@@ -1,8 +1,8 @@
-# Southern Grace Photos - Photography Portfolio Website
+# Southern Grace Photography - Photography Portfolio Website
 
 ## Overview
 
-Southern Grace Photos is a professional photography portfolio website featuring a rustic, elegant design aesthetic. The application serves as a digital storefront for a photography business, showcasing work galleries, service packages, and providing contact/booking functionality. Built as a full-stack application with React frontend and Express backend, it emphasizes photography-first design with warm, organic visual language inspired by artisanal portfolio templates.
+Southern Grace Photography is a professional photography portfolio website featuring a rustic, elegant design aesthetic. The application serves as a digital storefront for a photography business, showcasing work galleries, service packages, and providing contact/booking functionality. Built as a full-stack application with React frontend and Express backend, it emphasizes photography-first design with warm, organic visual language inspired by artisanal portfolio templates.
 
 ## Recent Updates (October 30, 2025)
 

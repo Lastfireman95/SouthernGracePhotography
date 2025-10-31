@@ -1,4 +1,4 @@
-# Southern Grace Photos - Design Guidelines
+# Southern Grace Photography - Design Guidelines
 
 ## Design Approach
 
@@ -128,7 +128,7 @@ Drawing inspiration from artisanal photography portfolios (Squarespace templates
 ## Images
 
 **Hero Image:**
-- Full-screen landscape photography showcasing Southern Grace Photos' best work
+- Full-screen landscape photography showcasing Southern Grace Photography' best work
 - Subjects: Wedding couple, family portrait, or scenic Southern landscape
 - Lighting: Golden hour, warm natural light
 - Composition: Centered subjects with environmental context

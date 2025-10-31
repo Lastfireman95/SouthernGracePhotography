@@ -300,7 +300,7 @@ export default function AdminPanel({
                   <Label htmlFor="welcome-text">Welcome Section Text</Label>
                   <Textarea
                     id="welcome-text"
-                    placeholder="Welcome to Southern Grace Photos! We specialize in capturing your most precious moments with a timeless, elegant style..."
+                    placeholder="Welcome to Southern Grace Photography! We specialize in capturing your most precious moments with a timeless, elegant style..."
                     value={editedWelcomeText}
                     onChange={(e) => setEditedWelcomeText(e.target.value)}
                     className="min-h-32 resize-none"

@@ -29,7 +29,7 @@ export default function Footer({
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-12">
           <div>
             <h3 className="font-script text-3xl text-foreground mb-4">
-              Southern Grace Photos
+              Southern Grace Photography
             </h3>
             <p className="text-muted-foreground mb-4">
               Capturing the beauty and grace of life's most precious moments throughout the South.
@@ -152,7 +152,7 @@ export default function Footer({
         </div>
 
         <div className="border-t border-border mt-8 pt-8 text-center text-sm text-muted-foreground">
-          <p>&copy; {currentYear} Southern Grace Photos. All rights reserved.</p>
+          <p>&copy; {currentYear} Southern Grace Photography. All rights reserved.</p>
           <p className="mt-2" data-testid="text-signature">Page built by Kendal Purcell</p>
         </div>
       </div>
