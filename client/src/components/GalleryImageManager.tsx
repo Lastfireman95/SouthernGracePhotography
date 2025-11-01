@@ -228,6 +228,7 @@ export default function GalleryImageManager() {
                               <SelectContent>
                                 <SelectItem value="Seniors">Seniors</SelectItem>
                                 <SelectItem value="Family">Family</SelectItem>
+                                <SelectItem value="Maternity">Maternity</SelectItem>
                                 <SelectItem value="Holiday">Holiday</SelectItem>
                                 <SelectItem value="Weddings">Weddings</SelectItem>
                                 <SelectItem value="Newborns">Newborns</SelectItem>
